@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>爆款標題軍火庫診斷 - PAIP 品牌分析引擎</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 50%, #fcd34d 100%);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #92400e;
+            font-size: 36px;
+            margin-bottom: 15px;
+            font-weight: 900;
+        }
+
+        .header .subtitle {
+            color: #b45309;
+            font-size: 17px;
+            margin-bottom: 25px;
+            line-height: 1.8;
+        }
+
+        .header .stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #b45309;
+            margin-top: 5px;
+        }
+
+        /* Card */
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 35px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #fef3c7;
+        }
+
+        .section-icon {
+            font-size: 36px;
+        }
+
+        .section-title {
+            flex: 1;
+        }
+
+        .section-title h2 {
+            color: #92400e;
+            font-size: 24px;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .section-title p {
+            color: #b45309;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* Question */
+        .question {
+            margin-bottom: 30px;
+        }
+
+        .question-text {
+            font-size: 17px;
+            color: #1e293b;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .question-hint {
+            font-size: 13px;
+            color: #b45309;
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            background: #fef3c7;
+            border-left: 3px solid #f59e0b;
+            border-radius: 6px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option {
+            padding: 15px 20px;
+            border: 2px solid #fef3c7;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: white;
+            font-size: 15px;
+            color: #475569;
+        }
+
+        .option:hover {
+            border-color: #f59e0b;
+            background: #fef3c7;
+        }
+
+        .option.selected {
+            border-color: #f59e0b;
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            color: #92400e;
+            font-weight: 500;
+        }
+
+        /* Button */
+        .button-group {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding-top: 20px;
+            border-top: 2px solid #fef3c7;
+        }
+
+        .btn {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Noto Sans TC', sans-serif;
+        }
+
+        .btn-secondary {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .btn-secondary:hover {
+            background: #fde68a;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Progress */
+        .progress-bar {
+            height: 8px;
+            background: #fef3c7;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%);
+            transition: width 0.3s ease;
+        }
+
+        /* Result Page */
+        .result-page {
+            display: none;
+        }
+
+        .score-banner {
+            background: linear-gradient(135deg, #92400e 0%, #d97706 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .score-value {
+            font-size: 72px;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .score-label {
+            font-size: 20px;
+            opacity: 0.9;
+            margin-bottom: 15px;
+        }
+
+        .score-level {
+            display: inline-block;
+            padding: 8px 24px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .insight-section {
+            margin-bottom: 30px;
+        }
+
+        .insight-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 20px;
+            font-weight: 700;
+            color: #92400e;
+            margin-bottom: 20px;
+        }
+
+        .insight-icon {
+            font-size: 28px;
+        }
+
+        .radar-container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .issue-card {
+            background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+            border-left: 4px solid #ef4444;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .issue-card.warning {
+            background: linear-gradient(135deg, #fef9e8 0%, #fef3c7 100%);
+            border-left-color: #f59e0b;
+        }
+
+        .issue-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .issue-impact {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        .issue-solution {
+            font-size: 13px;
+            color: #475569;
+            padding: 10px 15px;
+            background: white;
+            border-radius: 8px;
+            line-height: 1.5;
+        }
+
+        .formula-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .formula-card {
+            background: #fef3c7;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #fde68a;
+            transition: all 0.2s ease;
+        }
+
+        .formula-card:hover {
+            border-color: #f59e0b;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.2);
+        }
+
+        .formula-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #92400e;
+            margin-bottom: 10px;
+        }
+
+        .formula-template {
+            font-size: 13px;
+            color: #b45309;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 6px;
+            line-height: 1.5;
+        }
+
+        .formula-example {
+            font-size: 12px;
+            color: #64748b;
+            padding: 8px 10px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 6px;
+        }
+
+        .cta-section {
+            background: linear-gradient(135deg, #92400e 0%, #d97706 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .cta-title {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .cta-desc {
+            font-size: 16px;
+            margin-bottom: 25px;
+            opacity: 0.9;
+            line-height: 1.7;
+        }
+
+        .btn-cta {
+            padding: 14px 35px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Noto Sans TC', sans-serif;
+            background: white;
+            color: #92400e;
+            margin: 0 8px;
+        }
+
+        .btn-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 255, 255, 0.3);
+        }
+
+        .resource-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .resource-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .resource-card:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .resource-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .resource-title {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .resource-desc {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .formula-grid {
+                grid-template-columns: 1fr;
+            }
+            .resource-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>💥 爆款標題軍火庫診斷</h1>
+            <p class="subtitle">
+                系統化評估短影音標題能力 | 診斷吸引力、相關性、情緒觸發、行動驅動、公式化五大維度<br>
+                獲得 20+ 經過驗證的爆款標題公式 | 大幅提升點擊率與完播率
+            </p>
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-value">5</div>
+                    <div class="stat-label">診斷維度</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">15</div>
+                    <div class="stat-label">專業問題</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">20+</div>
+                    <div class="stat-label">爆款公式</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+
+        <!-- Question Pages -->
+        <div id="question-pages">
+            <!-- Part 1: 標題吸引力 -->
+            <div class="card question-page" data-part="1">
+                <div class="section-header">
+                    <div class="section-icon">🎯</div>
+                    <div class="section-title">
+                        <h2>維度一:標題吸引力</h2>
+                        <p>評估標題抓住注意力的能力</p>
+                    </div>
+                </div>
+
+                <div class="question" data-question="1">
+                    <div class="question-text">1. 您的短影音標題能否在 0.5 秒內抓住注意力?</div>
+                    <div class="question-hint">💡 用戶滑動短影音的速度極快,標題必須在 0.5 秒內抓住注意力,否則就會被跳過。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 非常吸睛,點擊率明顯高於平均水平</div>
+                        <div class="option" data-value="7">B. 有一定吸引力,但不夠突出</div>
+                        <div class="option" data-value="3">C. 比較平淡,點擊率一般</div>
+                        <div class="option" data-value="0">D. 經常被忽略,點擊率很低</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="2">
+                    <div class="question-text">2. 您的標題是否使用了好奇心觸發詞?</div>
+                    <div class="question-hint">💡 好奇心是人類的本能。使用好奇心觸發詞(如:竟然/沒想到/原來/真相/秘密)能大幅提升點擊率。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 經常使用好奇心觸發詞</div>
+                        <div class="option" data-value="7">B. 偶爾使用</div>
+                        <div class="option" data-value="3">C. 很少使用</div>
+                        <div class="option" data-value="0">D. 從不使用</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="3">
+                    <div class="question-text">3. 您的標題是否有數字或具體數據?</div>
+                    <div class="question-hint">💡 數字能增加標題的具體性與可信度,提升點擊率 30% 以上。例如:「3 個方法」「7 天」「90% 的人」。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 經常使用數字</div>
+                        <div class="option" data-value="7">B. 偶爾使用</div>
+                        <div class="option" data-value="3">C. 很少使用</div>
+                        <div class="option" data-value="0">D. 從不使用</div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="prevPart()" style="visibility: hidden;">上一步</button>
+                    <button class="btn btn-primary" onclick="nextPart()">下一步</button>
+                </div>
+            </div>
+
+            <!-- Part 2: 標題相關性 -->
+            <div class="card question-page" data-part="2" style="display: none;">
+                <div class="section-header">
+                    <div class="section-icon">🎪</div>
+                    <div class="section-title">
+                        <h2>維度二:標題相關性</h2>
+                        <p>評估標題與受眾痛點的匹配度</p>
+                    </div>
+                </div>
+
+                <div class="question" data-question="4">
+                    <div class="question-text">4. 您的標題是否精準對應目標受眾的痛點?</div>
+                    <div class="question-hint">💡 標題必須擊中目標受眾的痛點或慾望,才能驅動點擊。例如:「老闆必看」「寶媽必學」。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 非常精準,受眾高度共鳴</div>
+                        <div class="option" data-value="7">B. 有一定相關性,但不夠精準</div>
+                        <div class="option" data-value="3">C. 相關性較弱</div>
+                        <div class="option" data-value="0">D. 經常偏離受眾需求</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="5">
+                    <div class="question-text">5. 您的標題是否暗示了明確的價值或利益?</div>
+                    <div class="question-hint">💡 用戶點擊是為了獲得價值。標題要清楚告訴用戶「看完能得到什麼」,例如:省錢/賺錢/變美/提升效率。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 非常明確,價值一目了然</div>
+                        <div class="option" data-value="7">B. 有暗示,但不夠直接</div>
+                        <div class="option" data-value="3">C. 價值不明確</div>
+                        <div class="option" data-value="0">D. 沒有價值暗示</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="6">
+                    <div class="question-text">6. 您的標題是否能引發目標受眾的身份認同?</div>
+                    <div class="question-hint">💡 身份標籤能讓目標受眾產生「這是為我準備的」感覺,大幅提升點擊率。例如:「30 歲+必知」「創業者必看」。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 能精準定位受眾身份</div>
+                        <div class="option" data-value="7">B. 有一定定位,但不夠精準</div>
+                        <div class="option" data-value="3">C. 定位模糊</div>
+                        <div class="option" data-value="0">D. 沒有受眾定位</div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="prevPart()">上一步</button>
+                    <button class="btn btn-primary" onclick="nextPart()">下一步</button>
+                </div>
+            </div>
+
+            <!-- Part 3: 情緒觸發力 -->
+            <div class="card question-page" data-part="3" style="display: none;">
+                <div class="section-header">
+                    <div class="section-icon">❤️‍🔥</div>
+                    <div class="section-title">
+                        <h2>維度三:情緒觸發力</h2>
+                        <p>評估標題激發情緒反應的能力</p>
+                    </div>
+                </div>
+
+                <div class="question" data-question="7">
+                    <div class="question-text">7. 您的標題是否能激發強烈的情緒反應?</div>
+                    <div class="question-hint">💡 情緒是驅動分享的核心。高情緒標題的分享率是普通標題的 3-5 倍。例如:驚訝/好奇/憤怒/感動。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 能激發強烈情緒反應</div>
+                        <div class="option" data-value="7">B. 有一定情緒,但不夠強烈</div>
+                        <div class="option" data-value="3">C. 情緒較弱</div>
+                        <div class="option" data-value="0">D. 沒有情緒</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="8">
+                    <div class="question-text">8. 您的標題是否使用了衝突或對比?</div>
+                    <div class="question-hint">💡 衝突與對比能製造戲劇性,吸引用戶點擊查看「到底怎麼回事」。例如:窮人 vs 富人、傳統 vs 創新。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 經常使用衝突或對比</div>
+                        <div class="option" data-value="7">B. 偶爾使用</div>
+                        <div class="option" data-value="3">C. 很少使用</div>
+                        <div class="option" data-value="0">D. 從不使用</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="9">
+                    <div class="question-text">9. 您的標題是否有爭議性或顛覆認知的內容?</div>
+                    <div class="question-hint">💡 顛覆認知的標題能激發討論與分享,但要注意不要過度誇張。例如:「原來【常識】是錯的!」</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 經常挑戰常識或主流觀點</div>
+                        <div class="option" data-value="7">B. 偶爾有爭議性</div>
+                        <div class="option" data-value="3">C. 很少有爭議性</div>
+                        <div class="option" data-value="0">D. 從不挑戰常識</div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="prevPart()">上一步</button>
+                    <button class="btn btn-primary" onclick="nextPart()">下一步</button>
+                </div>
+            </div>
+
+            <!-- Part 4: 行動驅動力 -->
+            <div class="card question-page" data-part="4" style="display: none;">
+                <div class="section-header">
+                    <div class="section-icon">🚀</div>
+                    <div class="section-title">
+                        <h2>維度四:行動驅動力</h2>
+                        <p>評估標題驅動點擊與分享的能力</p>
+                    </div>
+                </div>
+
+                <div class="question" data-question="10">
+                    <div class="question-text">10. 您的標題是否設置了懸念或未完成感?</div>
+                    <div class="question-hint">💡 懸念能製造「必須看完」的驅動力,大幅提升完播率。例如:「最後一個亮了」「結局反轉」「沒想到」。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 經常設置懸念</div>
+                        <div class="option" data-value="7">B. 偶爾設置懸念</div>
+                        <div class="option" data-value="3">C. 很少設置懸念</div>
+                        <div class="option" data-value="0">D. 從不設置懸念</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="11">
+                    <div class="question-text">11. 您的標題是否具有社交貨幣(值得分享)?</div>
+                    <div class="question-hint">💡 好的標題能讓用戶產生「我要分享給朋友」的衝動,擴大傳播範圍。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 標題本身就很有分享價值</div>
+                        <div class="option" data-value="7">B. 有一定分享價值</div>
+                        <div class="option" data-value="3">C. 分享價值較低</div>
+                        <div class="option" data-value="0">D. 不值得分享</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="12">
+                    <div class="question-text">12. 您的標題是否有緊迫感或稀缺性?</div>
+                    <div class="question-hint">💡 緊迫感能驅動立即行動,提升點擊率與轉化率。例如:「限時」「僅此一次」「馬上」「立即」。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 經常使用緊迫感或稀缺性</div>
+                        <div class="option" data-value="7">B. 偶爾使用</div>
+                        <div class="option" data-value="3">C. 很少使用</div>
+                        <div class="option" data-value="0">D. 從不使用</div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="prevPart()">上一步</button>
+                    <button class="btn btn-primary" onclick="nextPart()">下一步</button>
+                </div>
+            </div>
+
+            <!-- Part 5: 公式化能力 -->
+            <div class="card question-page" data-part="5" style="display: none;">
+                <div class="section-header">
+                    <div class="section-icon">🔧</div>
+                    <div class="section-title">
+                        <h2>維度五:公式化能力</h2>
+                        <p>評估標題創作的系統化程度</p>
+                    </div>
+                </div>
+
+                <div class="question" data-question="13">
+                    <div class="question-text">13. 您是否掌握了經過驗證的爆款標題公式?</div>
+                    <div class="question-hint">💡 爆款標題是有公式的。掌握公式能大幅提升標題產出效率與質量。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 掌握 10+ 個標題公式,能靈活應用</div>
+                        <div class="option" data-value="7">B. 掌握 3-5 個公式</div>
+                        <div class="option" data-value="3">C. 只知道 1-2 個公式</div>
+                        <div class="option" data-value="0">D. 完全不了解標題公式</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="14">
+                    <div class="question-text">14. 您是否有系統化的標題 A/B 測試習慣?</div>
+                    <div class="question-hint">💡 A/B 測試是優化標題的最佳方法。同一內容,不同標題的點擊率可能相差 10 倍。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 每條內容都會測試多個標題版本</div>
+                        <div class="option" data-value="7">B. 偶爾會測試</div>
+                        <div class="option" data-value="3">C. 很少測試</div>
+                        <div class="option" data-value="0">D. 從不測試</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="15">
+                    <div class="question-text">15. 您是否有標題靈感庫或素材庫?</div>
+                    <div class="question-hint">💡 建立標題庫能加速創作,避免靈感枯竭。建議收集 100+ 條優秀標題作為參考。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 有系統化的標題庫(100+ 條),定期更新</div>
+                        <div class="option" data-value="7">B. 有一些標題收藏</div>
+                        <div class="option" data-value="3">C. 很少收集標題</div>
+                        <div class="option" data-value="0">D. 沒有標題庫</div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="prevPart()">上一步</button>
+                    <button class="btn btn-primary" onclick="showResult()">查看診斷結果</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Page -->
+        <div id="result-page" class="result-page">
+            <div class="score-banner">
+                <div class="score-value" id="total-score">0</div>
+                <div class="score-label">爆款標題能力評分</div>
+                <div class="score-level" id="score-level">--</div>
+            </div>
+
+            <div class="card">
+                <div class="insight-section">
+                    <div class="insight-title">
+                        <div class="insight-icon">📊</div>
+                        標題能力五維度雷達圖
+                    </div>
+                    <div class="radar-container">
+                        <canvas id="radarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="insight-section">
+                    <div class="insight-title">
+                        <div class="insight-icon">🔍</div>
+                        診斷摘要
+                    </div>
+                    <p id="diagnosis-summary" style="font-size: 16px; color: #475569; line-height: 1.8;"></p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="insight-section">
+                    <div class="insight-title">
+                        <div class="insight-icon">🚨</div>
+                        關鍵問題診斷
+                    </div>
+                    <div id="key-issues"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="insight-section">
+                    <div class="insight-title">
+                        <div class="insight-icon">💥</div>
+                        爆款標題公式軍火庫
+                    </div>
+                    <p style="font-size: 14px; color: #64748b; margin-bottom: 15px; line-height: 1.6;">
+                        20+ 經過驗證的爆款標題公式,幫助您快速產出高點擊率標題:
+                    </p>
+                    <div class="formula-grid">
+                        <div class="formula-card">
+                            <div class="formula-title">🔍 好奇心公式 #1</div>
+                            <div class="formula-template">竟然有人用【方法】做到了【結果】</div>
+                            <div class="formula-example"><strong>範例:</strong> 竟然有人用一張圖做到了月入 10 萬</div>
+                        </div>
+                        <div class="formula-card">
+                            <div class="formula-title">🔍 好奇心公式 #2</div>
+                            <div class="formula-template">99% 的人不知道的【秘密】</div>
+                            <div class="formula-example"><strong>範例:</strong> 99% 的人不知道的抖音漲粉秘密</div>
+                        </div>
+                        <div class="formula-card">
+                            <div class="formula-title">🔍 好奇心公式 #3</div>
+                            <div class="formula-template">原來【常識】是錯的!真相是...</div>
+                            <div class="formula-example"><strong>範例:</strong> 原來多喝水是錯的!真相讓人震驚</div>
+                        </div>
+                        <div class="formula-card">
+                            <div class="formula-title">🔍 好奇心公式 #4</div>
+                            <div class="formula-template">【身份】都在偷偷做的【事情】</div>
+                            <div class="formula-example"><strong>範例:</strong> 月入 10 萬的老闆都在偷偷做的 3 件事</div>
+                        </div>
+                        <div class="formula-card">
+                            <div class="formula-title">💰 痛點公式 #1</div>
+                            <div class="formula-template">為什麼你的【問題】總是解決不了?</div>
+                            <div class="formula-example"><strong>範例:</strong> 為什麼你的短影音總是沒流量?</div>
+                        </div>
+                        <div class="formula-card">
+                            <div class="formula-title">💰 痛點公式 #2</div>
+                            <div class="formula-template">【身份】最怕的 3 件事,你中了幾個?</div>
+                            <div class="formula-example"><strong>範例:</strong> 創業者最怕的 3 件事,你中了幾個?</div>
+                        </div>
+                        <div class="formula-card">
+                            <div class="formula-title">💰 痛點公式 #3</div>
+                            <div class="formula-template">別再【錯誤做法】了!正確方法是...</div>
+                            <div class="formula-example"><strong>範例:</strong> 別再盲目發短影音了!正確方法是...</div>
+                        </div>
+                        <div class="formula-card">
+                            <div class="formula-title">💰 痛點公式 #4</div>
+                            <div class="formula-template">【問題】背後的真相,90% 的人不知道</div>
+                            <div class="formula-example"><strong>範例:</strong> 短影音沒流量背後的真相,90% 的人不知道</div>
+                        </div>
+                        <div class="formula-card">
+                            <div class="formula-title">🎁 利益公式 #1</div>
+                            <div class="formula-template">3 個方法,讓你【利益】提升 10 倍</div>
+                            <div class="formula-example"><strong>範例:</strong> 3 個方法,讓你的短影音流量提升 10 倍</div>
+                        </div>
+                        <div class="formula-card">
+                            <div class="formula-title">🎁 利益公式 #2</div>
+                            <div class="formula-template">學會這招,每月多賺【金額】</div>
+                            <div class="formula-example"><strong>範例:</strong> 學會這招,每月多賺 3 萬</div>
+                        </div>
+                        <div class="formula-card">
+                            <div class="formula-title">🎁 利益公式 #3</div>
+                            <div class="formula-template">【時間】內掌握【技能】的秘訣</div>
+                            <div class="formula-example"><strong>範例:</strong> 7 天內掌握短影音剪輯的秘訣</div>
+                        </div>
+                        <div class="formula-card">
+                            <div class="formula-title">🎁 利益公式 #4</div>
+                            <div class="formula-template">從【起點】到【終點】,我只用了【時間】</div>
+                            <div class="formula-example"><strong>範例:</strong> 從 0 粉絲到 10 萬粉,我只用了 30 天</div>
+                        </div>
+                        <div class="formula-card">
+                            <div class="formula-title">⚡ 衝突公式 #1</div>
+                            <div class="formula-template">窮人【做法 A】,富人【做法 B】</div>
+                            <div class="formula-example"><strong>範例:</strong> 窮人做短影音,富人做短影音矩陣</div>
+                        </div>
+                        <div class="formula-card">
+                            <div class="formula-title">⚡ 衝突公式 #2</div>
+                            <div class="formula-template">傳統方法 vs 新方法,差距竟然這麼大</div>
+                            <div class="formula-example"><strong>範例:</strong> 傳統行銷 vs 短影音行銷,差距竟然這麼大</div>
+                        </div>
+                        <div class="formula-card">
+                            <div class="formula-title">⚡ 衝突公式 #3</div>
+                            <div class="formula-template">同樣是【身份】,為什麼他能【成就】?</div>
+                            <div class="formula-example"><strong>範例:</strong> 同樣是做短影音,為什麼他能月入 10 萬?</div>
+                        </div>
+                        <div class="formula-card">
+                            <div class="formula-title">⚡ 衝突公式 #4</div>
+                            <div class="formula-template">【對比 A】 vs 【對比 B】,結果讓人意外</div>
+                            <div class="formula-example"><strong>範例:</strong> 每天發 1 條 vs 每天發 5 條,結果讓人意外</div>
+                        </div>
+                        <div class="formula-card">
+                            <div class="formula-title">❤️ 情緒公式 #1</div>
+                            <div class="formula-template">看完這個,我【情緒】了...</div>
+                            <div class="formula-example"><strong>範例:</strong> 看完這個短影音,我哭了...</div>
+                        </div>
+                        <div class="formula-card">
+                            <div class="formula-title">❤️ 情緒公式 #2</div>
+                            <div class="formula-template">太【情緒】了!【事件】竟然...</div>
+                            <div class="formula-example"><strong>範例:</strong> 太氣人了!短影音平台竟然...</div>
+                        </div>
+                        <div class="formula-card">
+                            <div class="formula-title">❤️ 情緒公式 #3</div>
+                            <div class="formula-template">笑死!【場景】居然可以這樣</div>
+                            <div class="formula-example"><strong>範例:</strong> 笑死!短影音帶貨居然可以這樣玩</div>
+                        </div>
+                        <div class="formula-card">
+                            <div class="formula-title">❤️ 情緒公式 #4</div>
+                            <div class="formula-template">【事件】,看到最後我破防了</div>
+                            <div class="formula-example"><strong>範例:</strong> 這個創業故事,看到最後我破防了</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="cta-section">
+                    <h3 class="cta-title" id="cta-title">下一步:系統提升標題能力</h3>
+                    <p class="cta-desc" id="cta-desc">
+                        根據您的診斷結果,我們為您推薦專業的爆款標題訓練解決方案
+                    </p>
+                    <button class="btn-cta" id="cta-primary-btn">
+                        <span id="cta-primary-text">報名爆款標題實戰訓練營</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="insight-section">
+                    <div class="insight-title">
+                        <div class="insight-icon">🎁</div>
+                        免費資源推薦
+                    </div>
+                    <div class="resource-grid">
+                        <div class="resource-card" onclick="window.open('https://www.bosstown.biz/38', '_blank')">
+                            <div class="resource-icon">📋</div>
+                            <div class="resource-title">品牌戰略自檢清單</div>
+                            <div class="resource-desc">50 個關鍵問題全面診斷</div>
+                        </div>
+                        <div class="resource-card" onclick="window.open('https://www.bosstown.biz/39', '_blank')">
+                            <div class="resource-icon">📚</div>
+                            <div class="resource-title">品牌定位案例庫</div>
+                            <div class="resource-desc">20+ 成功案例深度解析</div>
+                        </div>
+                        <div class="resource-card" onclick="window.open('https://www.bosstown.biz/40', '_blank')">
+                            <div class="resource-icon">🎓</div>
+                            <div class="resource-title">品牌戰略公開課</div>
+                            <div class="resource-desc">60 分鐘精華課程免費看</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="button-group" style="justify-content: center; border-top: none; margin-top: 30px;">
+                <button class="btn btn-primary" onclick="resetTest()">重新測試</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPart = 1;
+        const totalParts = 5;
+        const answers = {};
+
+        // Option selection
+        document.querySelectorAll('.option').forEach(option => {
+            option.addEventListener('click', function() {
+                const question = this.closest('.question');
+                const questionNum = question.dataset.question;
+                
+                // Remove selected class from siblings
+                question.querySelectorAll('.option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                
+                // Add selected class
+                this.classList.add('selected');
+                
+                // Store answer
+                answers[questionNum] = parseInt(this.dataset.value);
+            });
+        });
+
+        function nextPart() {
+            // Check if all questions in current part are answered
+            const currentPage = document.querySelector(`.question-page[data-part="${currentPart}"]`);
+            const questions = currentPage.querySelectorAll('.question');
+            let allAnswered = true;
+            
+            questions.forEach(q => {
+                const questionNum = q.dataset.question;
+                if (!answers[questionNum] && answers[questionNum] !== 0) {
+                    allAnswered = false;
+                }
+            });
+            
+            if (!allAnswered) {
+                alert('請回答所有問題後再繼續');
+                return;
+            }
+            
+            // Hide current part
+            currentPage.style.display = 'none';
+            
+            // Show next part
+            currentPart++;
+            const nextPage = document.querySelector(`.question-page[data-part="${currentPart}"]`);
+            nextPage.style.display = 'block';
+            
+            // Update progress
+            updateProgress();
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        function prevPart() {
+            // Hide current part
+            const currentPage = document.querySelector(`.question-page[data-part="${currentPart}"]`);
+            currentPage.style.display = 'none';
+            
+            // Show previous part
+            currentPart--;
+            const prevPage = document.querySelector(`.question-page[data-part="${currentPart}"]`);
+            prevPage.style.display = 'block';
+            
+            // Update progress
+            updateProgress();
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        function updateProgress() {
+            const progress = (currentPart / totalParts) * 100;
+            document.getElementById('progress-fill').style.width = progress + '%';
+        }
+
+        function showResult() {
+            // Check if all questions are answered
+            const lastPage = document.querySelector(`.question-page[data-part="${currentPart}"]`);
+            const questions = lastPage.querySelectorAll('.question');
+            let allAnswered = true;
+            
+            questions.forEach(q => {
+                const questionNum = q.dataset.question;
+                if (!answers[questionNum] && answers[questionNum] !== 0) {
+                    allAnswered = false;
+                }
+            });
+            
+            if (!allAnswered) {
+                alert('請回答所有問題後再查看結果');
+                return;
+            }
+            
+            // Calculate result
+            const result = calculateResult();
+            
+            // Hide question pages
+            document.getElementById('question-pages').style.display = 'none';
+            document.querySelector('.progress-bar').style.display = 'none';
+            
+            // Show result page
+            document.getElementById('result-page').style.display = 'block';
+            
+            // Display results
+            displayResults(result);
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        function calculateResult() {
+            // Calculate dimension scores
+            const dimensions = {
+                attraction: (answers['1'] || 0) + (answers['2'] || 0) + (answers['3'] || 0), // 吸引力
+                relevance: (answers['4'] || 0) + (answers['5'] || 0) + (answers['6'] || 0), // 相關性
+                emotion: (answers['7'] || 0) + (answers['8'] || 0) + (answers['9'] || 0), // 情緒觸發
+                action: (answers['10'] || 0) + (answers['11'] || 0) + (answers['12'] || 0), // 行動驅動
+                formula: (answers['13'] || 0) + (answers['14'] || 0) + (answers['15'] || 0) // 公式化
+            };
+            
+            // Calculate total score
+            const totalScore = Object.values(dimensions).reduce((a, b) => a + b, 0);
+            
+            // Determine level
+            let level, levelDesc, levelColor;
+            if (totalScore >= 120) {
+                level = '專家級';
+                levelDesc = '標題能力卓越,點擊率遠超平均';
+                levelColor = '#10b981';
+            } else if (totalScore >= 90) {
+                level = '進階級';
+                levelDesc = '標題能力不錯,需系統優化';
+                levelColor = '#3b82f6';
+            } else if (totalScore >= 60) {
+                level = '成長級';
+                levelDesc = '標題能力有待提升';
+                levelColor = '#f59e0b';
+            } else {
+                level = '起步級';
+                levelDesc = '標題能力嚴重不足,急需改善';
+                levelColor = '#ef4444';
+            }
+            
+            return {
+                totalScore,
+                level,
+                levelDesc,
+                levelColor,
+                dimensions
+            };
+        }
+
+        function displayResults(result) {
+            // Display total score
+            document.getElementById('total-score').textContent = result.totalScore;
+            document.getElementById('score-level').textContent = result.level + ' - ' + result.levelDesc;
+            
+            // Display diagnosis summary
+            let summary = '';
+            if (result.totalScore >= 120) {
+                summary = '恭喜!您已掌握爆款標題能力,標題吸引力強、相關性高、情緒觸發到位、行動驅動明確、公式化應用熟練。建議持續優化標題 A/B 測試,並系統化建立標題庫,進一步提升點擊率與完播率。';
+            } else if (result.totalScore >= 90) {
+                summary = '您的標題能力不錯,已具備良好的標題基礎。但在部分維度仍有優化空間,建議參加爆款標題實戰訓練營,系統學習標題公式與優化技巧,將點擊率提升 2-3 倍。';
+            } else if (result.totalScore >= 60) {
+                summary = '您的標題能力有待提升,存在明顯短板。建議學習爆款標題公式課程,掌握經過驗證的標題公式,從吸引力、相關性、情緒觸發、行動驅動、公式化五個維度全面提升。';
+            } else {
+                summary = '警告:您的標題能力嚴重不足,這可能導致短影音點擊率極低、流量少、轉化差。強烈建議預約短影音內容策劃顧問服務,從零開始系統化學習爆款標題創作方法。';
+            }
+            document.getElementById('diagnosis-summary').textContent = summary;
+            
+            // Display radar chart
+            displayRadarChart(result.dimensions);
+            
+            // Display key issues
+            displayKeyIssues(result.dimensions);
+            
+            // Update CTA
+            updateCTA(result);
+        }
+
+        function displayRadarChart(dimensions) {
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['標題吸引力', '標題相關性', '情緒觸發力', '行動驅動力', '公式化能力'],
+                    datasets: [{
+                        label: '您的分數',
+                        data: [
+                            dimensions.attraction,
+                            dimensions.relevance,
+                            dimensions.emotion,
+                            dimensions.action,
+                            dimensions.formula
+                        ],
+                        backgroundColor: 'rgba(245, 158, 11, 0.2)',
+                        borderColor: 'rgba(245, 158, 11, 1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(245, 158, 11, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(245, 158, 11, 1)'
+                    }]
+                },
+                options: {
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 30,
+                            ticks: {
+                                stepSize: 10
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        function displayKeyIssues(dimensions) {
+            const issuesContainer = document.getElementById('key-issues');
+            issuesContainer.innerHTML = '';
+            
+            const issues = [];
+            
+            // Check each dimension
+            if (dimensions.attraction < 20) {
+                issues.push({
+                    type: 'critical',
+                    title: '標題吸引力不足',
+                    impact: '標題無法在 0.5 秒內抓住注意力,缺乏好奇心觸發詞與數字,導致點擊率極低,流量少。',
+                    solution: '建議:使用好奇心觸發詞(竟然/沒想到/原來/真相/秘密),加入具體數字(3 個方法/7 天/90% 的人),提升視覺衝擊力。'
+                });
+            }
+            
+            if (dimensions.relevance < 20) {
+                issues.push({
+                    type: 'warning',
+                    title: '標題相關性較弱',
+                    impact: '標題未精準對應受眾痛點,價值不明確,缺乏身份認同,導致目標受眾不點擊。',
+                    solution: '建議:精準定位目標受眾(老闆必看/寶媽必學/30 歲+必知),明確價值暗示(省錢/賺錢/變美/提升效率),引發身份認同。'
+                });
+            }
+            
+            if (dimensions.emotion < 20) {
+                issues.push({
+                    type: 'warning',
+                    title: '情緒觸發力不足',
+                    impact: '標題無法激發情緒反應,缺乏衝突與對比,不夠爭議,導致分享率低,傳播範圍小。',
+                    solution: '建議:設計情緒觸發點(驚訝/好奇/憤怒/感動),使用衝突對比(窮人 vs 富人/傳統 vs 創新),適度挑戰常識。'
+                });
+            }
+            
+            if (dimensions.action < 20) {
+                issues.push({
+                    type: 'critical',
+                    title: '行動驅動力不足',
+                    impact: '標題缺乏懸念、社交貨幣與緊迫感,無法驅動點擊與分享,導致完播率低、轉化差。',
+                    solution: '建議:設置懸念(最後一個亮了/結局反轉),增加社交貨幣(值得分享的內容),使用緊迫感(限時/僅此一次/馬上)。'
+                });
+            }
+            
+            if (dimensions.formula < 20) {
+                issues.push({
+                    type: 'critical',
+                    title: '公式化能力不足',
+                    impact: '不掌握標題公式,沒有 A/B 測試習慣,缺乏標題庫,導致標題產出效率低、質量不穩定。',
+                    solution: '建議:學習 20+ 爆款標題公式,建立系統化的 A/B 測試流程,收集 100+ 優秀標題建立靈感庫。'
+                });
+            }
+            
+            // Display issues
+            issues.forEach(issue => {
+                const issueCard = document.createElement('div');
+                issueCard.className = issue.type === 'critical' ? 'issue-card' : 'issue-card warning';
+                issueCard.innerHTML = `
+                    <div class="issue-title">${issue.type === 'critical' ? '🚨' : '⚠️'} ${issue.title}</div>
+                    <div class="issue-impact"><strong>商業影響:</strong> ${issue.impact}</div>
+                    <div class="issue-solution">${issue.solution}</div>
+                `;
+                issuesContainer.appendChild(issueCard);
+            });
+            
+            if (issues.length === 0) {
+                issuesContainer.innerHTML = '<p style="color: #10b981; font-size: 16px;">✅ 恭喜!您的爆款標題能力各維度表現優秀,已達專家水平。</p>';
+            }
+        }
+
+        function updateCTA(result) {
+            let ctaLink;
+            if (result.totalScore < 60) {
+                document.getElementById('cta-title').textContent = '⚠️ 您的標題能力嚴重不足,急需改善';
+                document.getElementById('cta-desc').textContent = '建議學習《短影音的底層邏輯》課程,掌握內容策劃與標題設計的底層邏輯。';
+                document.getElementById('cta-primary-text').textContent = '報名短影音邏輯課程';
+                ctaLink = 'https://www.bosstown.biz/6';
+            } else if (result.totalScore < 90) {
+                document.getElementById('cta-title').textContent = '您的標題能力有待提升';
+                document.getElementById('cta-desc').textContent = '建議參加《樂高短影音工作坊》,透過實作練習掌握爆款標題公式。';
+                document.getElementById('cta-primary-text').textContent = '報名樂高短影音工作坊';
+                ctaLink = 'https://www.bosstown.biz/23';
+            } else if (result.totalScore < 120) {
+                document.getElementById('cta-title').textContent = '您的標題能力不錯,需系統優化';
+                document.getElementById('cta-desc').textContent = '建議學習《定位故事》課程,提升標題與故事的結合能力。';
+                document.getElementById('cta-primary-text').textContent = '報名定位故事課程';
+                ctaLink = 'https://www.bosstown.biz/16';
+            } else {
+                document.getElementById('cta-title').textContent = '恭喜!您已掌握爆款標題能力';
+                document.getElementById('cta-desc').textContent = '建議學習《六定天下-品牌建築學》,將標題能力應用於完整品牌傳播系統。';
+                document.getElementById('cta-primary-text').textContent = '報名品牌建築學課程';
+                ctaLink = 'https://www.bosstown.biz/17';
+            }
+            
+            // Set button click event
+            const primaryBtn = document.getElementById('cta-primary-btn');
+            primaryBtn.onclick = () => window.open(ctaLink, '_blank');
+        }
+
+        function resetTest() {
+            // Reset answers
+            Object.keys(answers).forEach(key => delete answers[key]);
+            
+            // Reset UI
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // Reset to first part
+            currentPart = 1;
+            document.querySelectorAll('.question-page').forEach((page, index) => {
+                page.style.display = index === 0 ? 'block' : 'none';
+            });
+            
+            // Hide result page
+            document.getElementById('result-page').style.display = 'none';
+            document.getElementById('question-pages').style.display = 'block';
+            document.querySelector('.progress-bar').style.display = 'block';
+            
+            // Reset progress
+            updateProgress();
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        // Initialize
+        updateProgress();
+    </script>
+</body>
+</html>

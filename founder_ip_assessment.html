@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>創辦人 IP 成熟度診斷測試 - PAIP 品牌分析引擎</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e0f2fe 50%, #fed7aa 100%);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #1e3a8a;
+            font-size: 36px;
+            margin-bottom: 15px;
+            font-weight: 900;
+        }
+
+        .header .subtitle {
+            color: #64748b;
+            font-size: 17px;
+            margin-bottom: 25px;
+            line-height: 1.8;
+        }
+
+        .header .stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 5px;
+        }
+
+        /* Card */
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 35px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .section-icon {
+            font-size: 36px;
+        }
+
+        .section-title {
+            flex: 1;
+        }
+
+        .section-title h2 {
+            color: #1e3a8a;
+            font-size: 24px;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .section-title p {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* Question */
+        .question {
+            margin-bottom: 30px;
+        }
+
+        .question-text {
+            font-size: 17px;
+            color: #1e293b;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .question-hint {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            background: #f8fafc;
+            border-left: 3px solid #3b82f6;
+            border-radius: 6px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option {
+            padding: 15px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: white;
+            font-size: 15px;
+            color: #475569;
+        }
+
+        .option:hover {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+
+        .option.selected {
+            border-color: #3b82f6;
+            background: linear-gradient(135deg, #eff6ff 0%, #f3e8ff 100%);
+            color: #1e3a8a;
+            font-weight: 500;
+        }
+
+        /* Button */
+        .button-group {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding-top: 20px;
+            border-top: 2px solid #e2e8f0;
+        }
+
+        .btn {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Noto Sans TC', sans-serif;
+        }
+
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #64748b;
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Progress */
+        .progress-bar {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 100%);
+            transition: width 0.3s ease;
+        }
+
+        /* Result Page */
+        .result-page {
+            display: none;
+        }
+
+        .score-banner {
+            background: linear-gradient(135deg, #1e3a8a 0%, #8b5cf6 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .score-value {
+            font-size: 72px;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .score-label {
+            font-size: 20px;
+            opacity: 0.9;
+            margin-bottom: 15px;
+        }
+
+        .score-level {
+            display: inline-block;
+            padding: 8px 24px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .insight-section {
+            margin-bottom: 30px;
+        }
+
+        .insight-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 20px;
+            font-weight: 700;
+            color: #1e3a8a;
+            margin-bottom: 20px;
+        }
+
+        .insight-icon {
+            font-size: 28px;
+        }
+
+        .radar-container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .issue-card {
+            background: linear-gradient(135deg, #fef2f2 0%, #fef3e8 100%);
+            border-left: 4px solid #ef4444;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .issue-card.warning {
+            background: linear-gradient(135deg, #fef9e8 0%, #fef3e8 100%);
+            border-left-color: #f59e0b;
+        }
+
+        .issue-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .issue-impact {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        .issue-example {
+            font-size: 13px;
+            color: #475569;
+            padding: 10px 15px;
+            background: white;
+            border-radius: 8px;
+            line-height: 1.5;
+        }
+
+        .benchmark-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .benchmark-item {
+            text-align: center;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 12px;
+        }
+
+        .benchmark-value {
+            font-size: 32px;
+            font-weight: 900;
+            margin-bottom: 5px;
+        }
+
+        .benchmark-value.user {
+            color: #3b82f6;
+        }
+
+        .benchmark-value.average {
+            color: #64748b;
+        }
+
+        .benchmark-value.leader {
+            color: #10b981;
+        }
+
+        .benchmark-label {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .action-timeline {
+            margin-top: 20px;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .timeline-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .timeline-content {
+            flex: 1;
+        }
+
+        .timeline-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1e3a8a;
+            margin-bottom: 5px;
+        }
+
+        .timeline-desc {
+            font-size: 14px;
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .timeline-tag {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #eff6ff;
+            color: #3b82f6;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-top: 8px;
+        }
+
+        .cta-section {
+            background: linear-gradient(135deg, #1e3a8a 0%, #8b5cf6 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .cta-title {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .cta-desc {
+            font-size: 16px;
+            margin-bottom: 25px;
+            opacity: 0.9;
+            line-height: 1.7;
+        }
+
+        .btn-cta {
+            padding: 14px 35px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Noto Sans TC', sans-serif;
+            background: white;
+            color: #1e3a8a;
+            margin: 0 8px;
+        }
+
+        .btn-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 255, 255, 0.3);
+        }
+
+        .resource-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .resource-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .resource-card:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .resource-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .resource-title {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .resource-desc {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .benchmark-grid {
+                grid-template-columns: 1fr;
+            }
+            .resource-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🎯 創辦人 IP 成熟度診斷</h1>
+            <p class="subtitle">
+                評估您的個人品牌建設現狀 | 識別短影音內容策略盲點 | 獲得專業改善建議<br>
+                基於 PAIP 創辦人 IP 五力模型的專業診斷工具
+            </p>
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-value">5</div>
+                    <div class="stat-label">診斷維度</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">15</div>
+                    <div class="stat-label">專業問題</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">3分鐘</div>
+                    <div class="stat-label">完成測試</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+
+        <!-- Question Pages -->
+        <div id="question-pages">
+            <!-- Part 1: IP 定位清晰度 -->
+            <div class="card question-page" data-part="1">
+                <div class="section-header">
+                    <div class="section-icon">🎯</div>
+                    <div class="section-title">
+                        <h2>維度一:IP 定位清晰度</h2>
+                        <p>評估您的個人品牌定位是否清晰明確</p>
+                    </div>
+                </div>
+
+                <div class="question" data-question="1">
+                    <div class="question-text">1. 當別人問「你是做什麼的?」時,您能否用一句話清楚說明您的專業定位?</div>
+                    <div class="question-hint">💡 清晰的定位是 IP 建設的基礎。研究顯示,能用一句話說清楚定位的創辦人,粉絲轉化率高出 3 倍。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 能清楚說明,且讓人印象深刻</div>
+                        <div class="option" data-value="7">B. 能說明,但比較籠統</div>
+                        <div class="option" data-value="3">C. 需要解釋很久才能說清楚</div>
+                        <div class="option" data-value="0">D. 沒有想過這個問題</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="2">
+                    <div class="question-text">2. 您的個人 IP 定位與企業品牌定位的關係是?</div>
+                    <div class="question-hint">💡 成功的創辦人 IP 應該與企業品牌高度協同,相互增強。例如雷軍的「科技創業者」IP 強化了小米的「科技品牌」定位。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 高度協同,相互增強</div>
+                        <div class="option" data-value="7">B. 有關聯,但不夠緊密</div>
+                        <div class="option" data-value="3">C. 基本獨立,沒有策略性關聯</div>
+                        <div class="option" data-value="0">D. 從未思考過兩者關係</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="3">
+                    <div class="question-text">3. 您希望在目標受眾心中建立什麼樣的專家形象?</div>
+                    <div class="question-hint">💡 明確的專家形象能幫助您吸引精準受眾。例如:行業專家、創業導師、技術大牛、商業思想家等。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 非常清楚,且已開始塑造</div>
+                        <div class="option" data-value="7">B. 有想法,但還沒開始行動</div>
+                        <div class="option" data-value="3">C. 有模糊概念,不太確定</div>
+                        <div class="option" data-value="0">D. 完全不清楚</div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="prevPart()" style="visibility: hidden;">上一步</button>
+                    <button class="btn btn-primary" onclick="nextPart()">下一步</button>
+                </div>
+            </div>
+
+            <!-- Part 2: 內容生產能力 -->
+            <div class="card question-page" data-part="2" style="display: none;">
+                <div class="section-header">
+                    <div class="section-icon">📹</div>
+                    <div class="section-title">
+                        <h2>維度二:內容生產能力</h2>
+                        <p>評估您的短影音內容創作與輸出能力</p>
+                    </div>
+                </div>
+
+                <div class="question" data-question="4">
+                    <div class="question-text">4. 您目前的短影音內容生產頻率是?</div>
+                    <div class="question-hint">💡 穩定的內容輸出是 IP 建設的關鍵。數據顯示,每週發布 3 條以上的創辦人,粉絲增長速度是不定期發布者的 5 倍。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 每週 3 條以上,持續穩定</div>
+                        <div class="option" data-value="7">B. 每週 1-2 條,偶爾中斷</div>
+                        <div class="option" data-value="3">C. 不定期發布,經常斷更</div>
+                        <div class="option" data-value="0">D. 還沒開始做短影音</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="5">
+                    <div class="question-text">5. 您的短影音內容主題規劃是?</div>
+                    <div class="question-hint">💡 系統化的內容矩陣能確保內容質量與多樣性。建議建立「專業知識 + 行業洞察 + 個人故事」的內容組合。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 有系統化的內容矩陣與選題庫</div>
+                        <div class="option" data-value="7">B. 有大致方向,但不夠系統</div>
+                        <div class="option" data-value="3">C. 想到什麼拍什麼,比較隨機</div>
+                        <div class="option" data-value="0">D. 不知道該拍什麼內容</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="6">
+                    <div class="question-text">6. 您是否有專業的內容製作團隊或流程?</div>
+                    <div class="question-hint">💡 專業的製作團隊能大幅提升內容質量與效率。即使是小團隊,標準化的流程也能確保持續輸出。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 有專業團隊與標準化流程</div>
+                        <div class="option" data-value="7">B. 有簡單團隊,流程不完善</div>
+                        <div class="option" data-value="3">C. 自己一個人摸索</div>
+                        <div class="option" data-value="0">D. 完全沒有</div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="prevPart()">上一步</button>
+                    <button class="btn btn-primary" onclick="nextPart()">下一步</button>
+                </div>
+            </div>
+
+            <!-- Part 3: 短影音矩陣策略 -->
+            <div class="card question-page" data-part="3" style="display: none;">
+                <div class="section-header">
+                    <div class="section-icon">🎬</div>
+                    <div class="section-title">
+                        <h2>維度三:短影音矩陣策略</h2>
+                        <p>評估您的多平台佈局與內容策略</p>
+                    </div>
+                </div>
+
+                <div class="question" data-question="7">
+                    <div class="question-text">7. 您目前在幾個短影音平台上有內容佈局?</div>
+                    <div class="question-hint">💡 多平台佈局能擴大影響力。建議優先佈局抖音、視頻號、小紅書,並根據平台特性調整內容策略。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 3 個以上平台,且有差異化策略</div>
+                        <div class="option" data-value="7">B. 2 個平台,內容基本一致</div>
+                        <div class="option" data-value="3">C. 只有 1 個平台</div>
+                        <div class="option" data-value="0">D. 還沒開始</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="8">
+                    <div class="question-text">8. 您的短影音內容是否有明確的轉化路徑?</div>
+                    <div class="question-hint">💡 完整的轉化路徑包括:認知(吸引關注)→ 興趣(建立信任)→ 決策(引導諮詢)→ 行動(付費轉化)。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 有完整的從認知到轉化的內容漏斗</div>
+                        <div class="option" data-value="7">B. 有基本的引導,但不夠系統</div>
+                        <div class="option" data-value="3">C. 只是發內容,沒有轉化設計</div>
+                        <div class="option" data-value="0">D. 不知道什麼是轉化路徑</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="9">
+                    <div class="question-text">9. 您是否追蹤並分析短影音數據(播放/互動/轉化)?</div>
+                    <div class="question-hint">💡 數據分析能幫助您了解哪些內容受歡迎,哪些需要優化。建議每週檢視數據,每月做深度分析。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 定期分析,並根據數據優化內容</div>
+                        <div class="option" data-value="7">B. 偶爾看看數據,但沒有系統分析</div>
+                        <div class="option" data-value="3">C. 只看播放量,不做深度分析</div>
+                        <div class="option" data-value="0">D. 從不看數據</div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="prevPart()">上一步</button>
+                    <button class="btn btn-primary" onclick="nextPart()">下一步</button>
+                </div>
+            </div>
+
+            <!-- Part 4: 個人影響力建設 -->
+            <div class="card question-page" data-part="4" style="display: none;">
+                <div class="section-header">
+                    <div class="section-icon">👥</div>
+                    <div class="section-title">
+                        <h2>維度四:個人影響力建設</h2>
+                        <p>評估您的粉絲積累與社群運營能力</p>
+                    </div>
+                </div>
+
+                <div class="question" data-question="10">
+                    <div class="question-text">10. 您目前的全平台粉絲總量是?</div>
+                    <div class="question-hint">💡 粉絲數量是影響力的基礎指標。但更重要的是粉絲質量與互動率,1000 個精準粉絲勝過 10 萬個泛粉。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 10 萬以上</div>
+                        <div class="option" data-value="7">B. 1-10 萬</div>
+                        <div class="option" data-value="3">C. 1000-1 萬</div>
+                        <div class="option" data-value="0">D. 1000 以下或還沒開始</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="11">
+                    <div class="question-text">11. 您的粉絲互動率(評論/點讚/轉發)如何?</div>
+                    <div class="question-hint">💡 高互動率代表粉絲對您的內容有共鳴。建議在內容中設計互動點,並及時回覆粉絲評論。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 互動率高,有忠實粉絲社群</div>
+                        <div class="option" data-value="7">B. 有一定互動,但不夠活躍</div>
+                        <div class="option" data-value="3">C. 互動很少,基本是單向輸出</div>
+                        <div class="option" data-value="0">D. 沒有粉絲或沒有互動</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="12">
+                    <div class="question-text">12. 您是否有系統化的粉絲運營策略?</div>
+                    <div class="question-hint">💡 粉絲運營包括:分層管理(核心粉/活躍粉/普通粉)、社群運營(微信群/私域)、會員體系等。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 有完整的粉絲分層與運營體系</div>
+                        <div class="option" data-value="7">B. 有基本的社群運營,但不夠系統</div>
+                        <div class="option" data-value="3">C. 只是發內容,沒有運營動作</div>
+                        <div class="option" data-value="0">D. 不知道如何運營粉絲</div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="prevPart()">上一步</button>
+                    <button class="btn btn-primary" onclick="nextPart()">下一步</button>
+                </div>
+            </div>
+
+            <!-- Part 5: 商業變現能力 -->
+            <div class="card question-page" data-part="5" style="display: none;">
+                <div class="section-header">
+                    <div class="section-icon">💰</div>
+                    <div class="section-title">
+                        <h2>維度五:商業變現能力</h2>
+                        <p>評估您的 IP 商業價值轉化能力</p>
+                    </div>
+                </div>
+
+                <div class="question" data-question="13">
+                    <div class="question-text">13. 您的個人 IP 是否已經帶來商業價值?</div>
+                    <div class="question-hint">💡 IP 變現方式包括:課程培訓、顧問服務、品牌代言、知識付費、企業訂單等。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 已有穩定的 IP 變現收入</div>
+                        <div class="option" data-value="7">B. 有零星的商業機會,但不穩定</div>
+                        <div class="option" data-value="3">C. 還沒有帶來實際收入</div>
+                        <div class="option" data-value="0">D. 不知道如何變現</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="14">
+                    <div class="question-text">14. 客戶是否因為您的個人 IP 而選擇您的企業?</div>
+                    <div class="question-hint">💡 成功的創辦人 IP 能為企業帶來信任背書。例如董明珠的個人 IP 為格力帶來大量品牌溢價。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 經常有客戶因為認可我而來</div>
+                        <div class="option" data-value="7">B. 偶爾有,但不是主要原因</div>
+                        <div class="option" data-value="3">C. 基本沒有,客戶不認識我</div>
+                        <div class="option" data-value="0">D. 完全沒有</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="15">
+                    <div class="question-text">15. 您是否有清晰的 IP 變現路徑規劃?</div>
+                    <div class="question-hint">💡 清晰的變現路徑包括:短期(引流獲客)、中期(建立信任)、長期(持續變現)的策略規劃。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 有完整的變現模式與路徑設計</div>
+                        <div class="option" data-value="7">B. 有初步想法,但不夠清晰</div>
+                        <div class="option" data-value="3">C. 只是想做 IP,沒想過變現</div>
+                        <div class="option" data-value="0">D. 完全沒有規劃</div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="prevPart()">上一步</button>
+                    <button class="btn btn-primary" onclick="showResult()">查看診斷結果</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Page -->
+        <div id="result-page" class="result-page">
+            <div class="score-banner">
+                <div class="score-value" id="total-score">0</div>
+                <div class="score-label">IP 成熟度評分</div>
+                <div class="score-level" id="score-level">--</div>
+            </div>
+
+            <div class="card">
+                <div class="insight-section">
+                    <div class="insight-title">
+                        <div class="insight-icon">📊</div>
+                        創辦人 IP 五力雷達圖
+                    </div>
+                    <div class="radar-container">
+                        <canvas id="radarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="insight-section">
+                    <div class="insight-title">
+                        <div class="insight-icon">🔍</div>
+                        診斷摘要
+                    </div>
+                    <p id="diagnosis-summary" style="font-size: 16px; color: #475569; line-height: 1.8;"></p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="insight-section">
+                    <div class="insight-title">
+                        <div class="insight-icon">🚨</div>
+                        關鍵問題診斷
+                    </div>
+                    <div id="key-issues"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="insight-section">
+                    <div class="insight-title">
+                        <div class="insight-icon">📈</div>
+                        與標竿對比
+                    </div>
+                    <div class="benchmark-grid">
+                        <div class="benchmark-item">
+                            <div class="benchmark-value user" id="user-score">--</div>
+                            <div class="benchmark-label">您的分數</div>
+                        </div>
+                        <div class="benchmark-item">
+                            <div class="benchmark-value average">75</div>
+                            <div class="benchmark-label">行業平均</div>
+                        </div>
+                        <div class="benchmark-item">
+                            <div class="benchmark-value leader">120</div>
+                            <div class="benchmark-label">領先創辦人</div>
+                        </div>
+                    </div>
+                    <p style="font-size: 14px; color: #64748b; margin-top: 15px; line-height: 1.6;">
+                        領先創辦人的共同特徵:清晰的 IP 定位、穩定的內容輸出、系統化的短影音矩陣、活躍的粉絲社群、明確的變現路徑。
+                    </p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="insight-section">
+                    <div class="insight-title">
+                        <div class="insight-icon">🎯</div>
+                        改善路徑建議
+                    </div>
+                    <div class="action-timeline" id="action-timeline"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="cta-section">
+                    <h3 class="cta-title" id="cta-title">下一步:系統提升創辦人 IP 影響力</h3>
+                    <p class="cta-desc" id="cta-desc">
+                        根據您的診斷結果,我們為您推薦以下解決方案,協助您打造具有商業價值的個人品牌
+                    </p>
+                    <button class="btn-cta" id="cta-primary-btn">
+                        <span id="cta-primary-text">預約免費 IP 診斷會議</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="insight-section">
+                    <div class="insight-title">
+                        <div class="insight-icon">🎁</div>
+                        免費資源推薦
+                    </div>
+                    <div class="resource-grid">
+                        <div class="resource-card" onclick="window.open('https://www.bosstown.biz/38', '_blank')">
+                            <div class="resource-icon">📋</div>
+                            <div class="resource-title">創辦人 IP 自檢清單</div>
+                            <div class="resource-desc">50 個關鍵問題全面診斷</div>
+                        </div>
+                        <div class="resource-card" onclick="window.open('https://www.bosstown.biz/39', '_blank')">
+                            <div class="resource-icon">📚</div>
+                            <div class="resource-title">創辦人 IP 案例庫</div>
+                            <div class="resource-desc">20+ 成功案例深度解析</div>
+                        </div>
+                        <div class="resource-card" onclick="window.open('https://www.bosstown.biz/40', '_blank')">
+                            <div class="resource-icon">🎬</div>
+                            <div class="resource-title">短影音矩陣公開課</div>
+                            <div class="resource-desc">60 分鐘精華課程免費看</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="button-group" style="justify-content: center; border-top: none; margin-top: 30px;">
+                <button class="btn btn-primary" onclick="resetTest()">重新測試</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPart = 1;
+        const totalParts = 5;
+        const answers = {};
+
+        // Option selection
+        document.querySelectorAll('.option').forEach(option => {
+            option.addEventListener('click', function() {
+                const question = this.closest('.question');
+                const questionNum = question.dataset.question;
+                
+                // Remove selected class from siblings
+                question.querySelectorAll('.option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                
+                // Add selected class
+                this.classList.add('selected');
+                
+                // Store answer
+                answers[questionNum] = parseInt(this.dataset.value);
+            });
+        });
+
+        function nextPart() {
+            // Check if all questions in current part are answered
+            const currentPage = document.querySelector(`.question-page[data-part="${currentPart}"]`);
+            const questions = currentPage.querySelectorAll('.question');
+            let allAnswered = true;
+            
+            questions.forEach(q => {
+                const questionNum = q.dataset.question;
+                if (!answers[questionNum] && answers[questionNum] !== 0) {
+                    allAnswered = false;
+                }
+            });
+            
+            if (!allAnswered) {
+                alert('請回答所有問題後再繼續');
+                return;
+            }
+            
+            // Hide current part
+            currentPage.style.display = 'none';
+            
+            // Show next part
+            currentPart++;
+            const nextPage = document.querySelector(`.question-page[data-part="${currentPart}"]`);
+            nextPage.style.display = 'block';
+            
+            // Update progress
+            updateProgress();
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        function prevPart() {
+            // Hide current part
+            const currentPage = document.querySelector(`.question-page[data-part="${currentPart}"]`);
+            currentPage.style.display = 'none';
+            
+            // Show previous part
+            currentPart--;
+            const prevPage = document.querySelector(`.question-page[data-part="${currentPart}"]`);
+            prevPage.style.display = 'block';
+            
+            // Update progress
+            updateProgress();
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        function updateProgress() {
+            const progress = (currentPart / totalParts) * 100;
+            document.getElementById('progress-fill').style.width = progress + '%';
+        }
+
+        function showResult() {
+            // Check if all questions are answered
+            const lastPage = document.querySelector(`.question-page[data-part="${currentPart}"]`);
+            const questions = lastPage.querySelectorAll('.question');
+            let allAnswered = true;
+            
+            questions.forEach(q => {
+                const questionNum = q.dataset.question;
+                if (!answers[questionNum] && answers[questionNum] !== 0) {
+                    allAnswered = false;
+                }
+            });
+            
+            if (!allAnswered) {
+                alert('請回答所有問題後再查看結果');
+                return;
+            }
+            
+            // Calculate result
+            const result = calculateResult();
+            
+            // Hide question pages
+            document.getElementById('question-pages').style.display = 'none';
+            document.querySelector('.progress-bar').style.display = 'none';
+            
+            // Show result page
+            document.getElementById('result-page').style.display = 'block';
+            
+            // Display results
+            displayResults(result);
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        function calculateResult() {
+            // Calculate dimension scores
+            const dimensions = {
+                positioning: (answers['1'] || 0) + (answers['2'] || 0) + (answers['3'] || 0), // IP定位清晰度
+                content: (answers['4'] || 0) + (answers['5'] || 0) + (answers['6'] || 0), // 內容生產能力
+                matrix: (answers['7'] || 0) + (answers['8'] || 0) + (answers['9'] || 0), // 短影音矩陣
+                influence: (answers['10'] || 0) + (answers['11'] || 0) + (answers['12'] || 0), // 個人影響力
+                monetization: (answers['13'] || 0) + (answers['14'] || 0) + (answers['15'] || 0) // 商業變現
+            };
+            
+            // Calculate total score
+            const totalScore = Object.values(dimensions).reduce((a, b) => a + b, 0);
+            
+            // Determine level
+            let level, levelDesc, levelColor;
+            if (totalScore >= 121) {
+                level = '專家級';
+                levelDesc = 'IP 成熟,具備強大影響力';
+                levelColor = '#10b981';
+            } else if (totalScore >= 91) {
+                level = '進階級';
+                levelDesc = 'IP 初具規模,需要優化提升';
+                levelColor = '#3b82f6';
+            } else if (totalScore >= 51) {
+                level = '成長級';
+                levelDesc = '已開始 IP 建設,但缺乏系統性';
+                levelColor = '#f59e0b';
+            } else {
+                level = '起步級';
+                levelDesc = 'IP 建設尚未開始或剛起步';
+                levelColor = '#ef4444';
+            }
+            
+            return {
+                totalScore,
+                level,
+                levelDesc,
+                levelColor,
+                dimensions
+            };
+        }
+
+        function displayResults(result) {
+            // Display total score
+            document.getElementById('total-score').textContent = result.totalScore;
+            document.getElementById('score-level').textContent = result.level + ' - ' + result.levelDesc;
+            document.getElementById('user-score').textContent = result.totalScore;
+            
+            // Display diagnosis summary
+            let summary = '';
+            if (result.totalScore >= 121) {
+                summary = '恭喜!您的創辦人 IP 建設已達專家級水平。您擁有清晰的定位、穩定的內容輸出、完善的短影音矩陣、活躍的粉絲社群和明確的變現路徑。建議持續精進,與頂尖創辦人交流,進一步擴大影響力。';
+            } else if (result.totalScore >= 91) {
+                summary = '您的創辦人 IP 已初具規模,在某些維度表現優秀。建議針對薄弱環節進行優化提升,特別是加強短影音矩陣建設與粉絲運營,進一步提升商業變現能力。';
+            } else if (result.totalScore >= 51) {
+                summary = '您已開始創辦人 IP 建設,但整體缺乏系統性。建議參加系統化培訓課程,學習完整的 IP 塑造方法論,建立穩定的內容生產與粉絲運營體系。';
+            } else {
+                summary = '您的創辦人 IP 建設尚未開始或剛起步。建議從 IP 定位梳理開始,明確您的專家形象與差異化優勢,並制定系統化的短影音內容策略。';
+            }
+            document.getElementById('diagnosis-summary').textContent = summary;
+            
+            // Display radar chart
+            displayRadarChart(result.dimensions);
+            
+            // Display key issues
+            displayKeyIssues(result.dimensions);
+            
+            // Display action timeline
+            displayActionTimeline(result);
+            
+            // Update CTA
+            updateCTA(result);
+        }
+
+        function displayRadarChart(dimensions) {
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['IP定位清晰度', '內容生產能力', '短影音矩陣策略', '個人影響力建設', '商業變現能力'],
+                    datasets: [{
+                        label: '您的分數',
+                        data: [
+                            dimensions.positioning,
+                            dimensions.content,
+                            dimensions.matrix,
+                            dimensions.influence,
+                            dimensions.monetization
+                        ],
+                        backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                        borderColor: 'rgba(59, 130, 246, 1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(59, 130, 246, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(59, 130, 246, 1)'
+                    }]
+                },
+                options: {
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 30,
+                            ticks: {
+                                stepSize: 10
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        function displayKeyIssues(dimensions) {
+            const issuesContainer = document.getElementById('key-issues');
+            issuesContainer.innerHTML = '';
+            
+            const issues = [];
+            
+            // Check each dimension
+            if (dimensions.positioning < 20) {
+                issues.push({
+                    type: 'critical',
+                    title: 'IP 定位不清晰',
+                    impact: '缺乏清晰的專家定位與差異化優勢,導致目標受眾不明確,內容方向混亂,難以建立專業形象。',
+                    example: '建議:明確您的專業領域與獨特價值,用一句話說清楚「您是誰、為誰服務、提供什麼價值」。參考案例:雷軍的「科技創業者」定位。'
+                });
+            }
+            
+            if (dimensions.content < 20) {
+                issues.push({
+                    type: 'warning',
+                    title: '內容生產不穩定',
+                    impact: '缺乏系統化的內容策略與穩定的生產能力,導致粉絲流失,影響力難以積累。',
+                    example: '建議:建立內容矩陣(專業知識 40% + 行業洞察 30% + 個人故事 20% + 熱點借勢 10%),制定每週至少 3 條的發布計畫。'
+                });
+            }
+            
+            if (dimensions.matrix < 20) {
+                issues.push({
+                    type: 'warning',
+                    title: '缺乏短影音矩陣',
+                    impact: '未建立多平台內容佈局,錯失擴大影響力的機會,且缺乏轉化路徑設計,無法有效將流量轉化為商業價值。',
+                    example: '建議:優先佈局抖音、視頻號、小紅書三大平台,並設計從認知到轉化的完整內容漏斗。'
+                });
+            }
+            
+            if (dimensions.influence < 20) {
+                issues.push({
+                    type: 'warning',
+                    title: '粉絲運營缺失',
+                    impact: '只發內容不做運營,導致粉絲互動率低,無法建立忠實社群,影響力難以轉化為商業價值。',
+                    example: '建議:建立粉絲分層體系(核心粉/活躍粉/普通粉),搭建私域社群,定期與粉絲互動。'
+                });
+            }
+            
+            if (dimensions.monetization < 20) {
+                issues.push({
+                    type: 'critical',
+                    title: '變現路徑不清',
+                    impact: '不知道如何將 IP 轉化為商業價值,導致投入大量時間精力卻無法獲得回報。',
+                    example: '建議:設計清晰的變現路徑:短期(引流獲客)→ 中期(建立信任)→ 長期(課程/顧問/代言)。'
+                });
+            }
+            
+            // Display issues
+            issues.forEach(issue => {
+                const issueCard = document.createElement('div');
+                issueCard.className = issue.type === 'critical' ? 'issue-card' : 'issue-card warning';
+                issueCard.innerHTML = `
+                    <div class="issue-title">${issue.type === 'critical' ? '🚨' : '⚠️'} ${issue.title}</div>
+                    <div class="issue-impact"><strong>商業影響:</strong> ${issue.impact}</div>
+                    <div class="issue-example">${issue.example}</div>
+                `;
+                issuesContainer.appendChild(issueCard);
+            });
+            
+            if (issues.length === 0) {
+                issuesContainer.innerHTML = '<p style="color: #10b981; font-size: 16px;">✅ 恭喜!您的創辦人 IP 建設各維度表現優秀,未發現明顯短板。</p>';
+            }
+        }
+
+        function displayActionTimeline(result) {
+            const timelineContainer = document.getElementById('action-timeline');
+            timelineContainer.innerHTML = '';
+            
+            let actions = [];
+            
+            if (result.totalScore < 51) {
+                actions = [
+                    {
+                        phase: '短期',
+                        title: 'IP 定位梳理 + 內容選題規劃',
+                        desc: '明確您的專家定位與差異化優勢,建立系統化的內容選題庫,制定每週發布計畫。',
+                        tag: '0-3 個月 | 可參加 IP 塑造訓練營'
+                    },
+                    {
+                        phase: '中期',
+                        title: '短影音矩陣搭建 + 內容持續輸出',
+                        desc: '佈局 3 個以上短影音平台,建立標準化的內容生產流程,確保每週穩定輸出。',
+                        tag: '3-6 個月 | 建議參加短影音矩陣實戰課程'
+                    },
+                    {
+                        phase: '長期',
+                        title: '粉絲社群運營 + 商業變現落地',
+                        desc: '建立粉絲分層與私域社群,設計清晰的變現路徑,實現 IP 商業價值轉化。',
+                        tag: '6-12 個月 | 建議一對一顧問服務'
+                    }
+                ];
+            } else if (result.totalScore < 91) {
+                actions = [
+                    {
+                        phase: '短期',
+                        title: '內容策略優化 + 平台矩陣擴展',
+                        desc: '優化內容主題與形式,擴展到更多短影音平台,提升內容質量與曝光量。',
+                        tag: '0-3 個月 | 建議參加短影音矩陣實戰課程'
+                    },
+                    {
+                        phase: '中期',
+                        title: '粉絲運營體系搭建 + 轉化路徑設計',
+                        desc: '建立系統化的粉絲運營體系,設計從認知到轉化的完整內容漏斗。',
+                        tag: '3-6 個月 | 建議 IP 變現加速計畫'
+                    },
+                    {
+                        phase: '長期',
+                        title: '影響力放大 + 商業價值最大化',
+                        desc: '透過跨界合作、媒體曝光等方式放大影響力,探索多元化的變現模式。',
+                        tag: '6-12 個月 | 建議一對一顧問服務'
+                    }
+                ];
+            } else {
+                actions = [
+                    {
+                        phase: '短期',
+                        title: '內容質量精進 + 數據驅動優化',
+                        desc: '持續提升內容質量,建立數據分析體系,根據數據優化內容策略。',
+                        tag: '0-3 個月 | 可自行優化'
+                    },
+                    {
+                        phase: '中期',
+                        title: '品牌合作 + 跨界影響力擴展',
+                        desc: '尋找優質品牌合作機會,透過跨界合作擴大影響力與商業價值。',
+                        tag: '3-6 個月 | 建議加入創辦人 IP 私董會'
+                    },
+                    {
+                        phase: '長期',
+                        title: '個人品牌資產化 + 持續精進',
+                        desc: '將個人 IP 打造成可持續的品牌資產,與頂尖創辦人交流,持續精進。',
+                        tag: '6-12 個月 | 建議加入創辦人 IP 私董會'
+                    }
+                ];
+            }
+            
+            actions.forEach((action, index) => {
+                const timelineItem = document.createElement('div');
+                timelineItem.className = 'timeline-item';
+                timelineItem.innerHTML = `
+                    <div class="timeline-icon">${index + 1}</div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">📅 ${action.phase}行動(${action.phase === '短期' ? '0-3個月' : action.phase === '中期' ? '3-6個月' : '6-12個月'})</div>
+                        <div class="timeline-desc"><strong>${action.title}</strong><br>${action.desc}</div>
+                        <div class="timeline-tag">${action.tag}</div>
+                    </div>
+                `;
+                timelineContainer.appendChild(timelineItem);
+            });
+        }
+
+        function updateCTA(result) {
+            let ctaLink;
+            if (result.totalScore < 51) {
+                document.getElementById('cta-title').textContent = '⚠️ 警告:您的 IP 建設存在明顯短板';
+                document.getElementById('cta-desc').textContent = '建議學習《女性創業者 IP 打造》課程,掌握從定位到變現的完整方法論。';
+                document.getElementById('cta-primary-text').textContent = '報名女性 IP 打造課程';
+                ctaLink = 'https://www.bosstown.biz/ip-1';
+            } else if (result.totalScore < 91) {
+                document.getElementById('cta-title').textContent = '您的 IP 存在優化空間,需要系統性提升';
+                document.getElementById('cta-desc').textContent = '建議學習《短影音的底層邏輯》課程,掌握多平台內容策略與粉絲運營。';
+                document.getElementById('cta-primary-text').textContent = '報名短影音邏輯課程';
+                ctaLink = 'https://www.bosstown.biz/6';
+            } else if (result.totalScore < 121) {
+                document.getElementById('cta-title').textContent = '您的 IP 初具規模,建議專業優化與放大';
+                document.getElementById('cta-desc').textContent = '建議參加《樂高短影音工作坊》,透過實作練習提升內容質量與影響力。';
+                document.getElementById('cta-primary-text').textContent = '報名樂高短影音工作坊';
+                ctaLink = 'https://www.bosstown.biz/23';
+            } else {
+                document.getElementById('cta-title').textContent = '恭喜!您的 IP 已達專家級水平';
+                document.getElementById('cta-desc').textContent = '建議參加 PAIP戰略大師課程,系統化提升品牌戰略能力,探索更多商業可能性。';
+                document.getElementById('cta-primary-text').textContent = '了解 PAIP戰略大師';
+                ctaLink = 'https://www.bosstown.biz/paip';
+            }
+            
+            // Set button click event
+            const primaryBtn = document.getElementById('cta-primary-btn');
+            primaryBtn.onclick = () => window.open(ctaLink, '_blank');
+        }
+
+        function resetTest() {
+            // Reset answers
+            Object.keys(answers).forEach(key => delete answers[key]);
+            
+            // Reset UI
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // Reset to first part
+            currentPart = 1;
+            document.querySelectorAll('.question-page').forEach((page, index) => {
+                page.style.display = index === 0 ? 'block' : 'none';
+            });
+            
+            // Hide result page
+            document.getElementById('result-page').style.display = 'none';
+            document.getElementById('question-pages').style.display = 'block';
+            document.querySelector('.progress-bar').style.display = 'block';
+            
+            // Reset progress
+            updateProgress();
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        // Initialize
+        updateProgress();
+    </script>
+</body>
+</html>

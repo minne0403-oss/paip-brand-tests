@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>品牌故事工坊診斷 - PAIP 品牌分析引擎</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 50%, #fcd34d 100%);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #92400e;
+            font-size: 36px;
+            margin-bottom: 15px;
+            font-weight: 900;
+        }
+
+        .header .subtitle {
+            color: #b45309;
+            font-size: 17px;
+            margin-bottom: 25px;
+            line-height: 1.8;
+        }
+
+        .header .stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #b45309;
+            margin-top: 5px;
+        }
+
+        /* Card */
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 35px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #fef3c7;
+        }
+
+        .section-icon {
+            font-size: 36px;
+        }
+
+        .section-title {
+            flex: 1;
+        }
+
+        .section-title h2 {
+            color: #92400e;
+            font-size: 24px;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .section-title p {
+            color: #b45309;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* Question */
+        .question {
+            margin-bottom: 30px;
+        }
+
+        .question-text {
+            font-size: 17px;
+            color: #1e293b;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .question-hint {
+            font-size: 13px;
+            color: #b45309;
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            background: #fef3c7;
+            border-left: 3px solid #f59e0b;
+            border-radius: 6px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option {
+            padding: 15px 20px;
+            border: 2px solid #fef3c7;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: white;
+            font-size: 15px;
+            color: #475569;
+        }
+
+        .option:hover {
+            border-color: #f59e0b;
+            background: #fef3c7;
+        }
+
+        .option.selected {
+            border-color: #f59e0b;
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            color: #92400e;
+            font-weight: 500;
+        }
+
+        /* Button */
+        .button-group {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding-top: 20px;
+            border-top: 2px solid #fef3c7;
+        }
+
+        .btn {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Noto Sans TC', sans-serif;
+        }
+
+        .btn-secondary {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .btn-secondary:hover {
+            background: #fde68a;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Progress */
+        .progress-bar {
+            height: 8px;
+            background: #fef3c7;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%);
+            transition: width 0.3s ease;
+        }
+
+        /* Result Page */
+        .result-page {
+            display: none;
+        }
+
+        .score-banner {
+            background: linear-gradient(135deg, #92400e 0%, #d97706 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .score-value {
+            font-size: 72px;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .score-label {
+            font-size: 20px;
+            opacity: 0.9;
+            margin-bottom: 15px;
+        }
+
+        .score-level {
+            display: inline-block;
+            padding: 8px 24px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .insight-section {
+            margin-bottom: 30px;
+        }
+
+        .insight-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 20px;
+            font-weight: 700;
+            color: #92400e;
+            margin-bottom: 20px;
+        }
+
+        .insight-icon {
+            font-size: 28px;
+        }
+
+        .radar-container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .issue-card {
+            background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+            border-left: 4px solid #ef4444;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .issue-card.warning {
+            background: linear-gradient(135deg, #fef9e8 0%, #fef3c7 100%);
+            border-left-color: #f59e0b;
+        }
+
+        .issue-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .issue-impact {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        .issue-solution {
+            font-size: 13px;
+            color: #475569;
+            padding: 10px 15px;
+            background: white;
+            border-radius: 8px;
+            line-height: 1.5;
+        }
+
+        .framework-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .framework-card {
+            background: #fef3c7;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #fde68a;
+            transition: all 0.2s ease;
+        }
+
+        .framework-card:hover {
+            border-color: #f59e0b;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.2);
+        }
+
+        .framework-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #92400e;
+            margin-bottom: 10px;
+        }
+
+        .framework-desc {
+            font-size: 13px;
+            color: #b45309;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .framework-tools {
+            font-size: 12px;
+            color: #b45309;
+            padding: 8px 12px;
+            background: white;
+            border-radius: 6px;
+        }
+
+        .case-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .case-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #fef3c7;
+            transition: all 0.2s ease;
+        }
+
+        .case-card:hover {
+            border-color: #f59e0b;
+            transform: translateY(-3px);
+        }
+
+        .case-brand {
+            font-size: 18px;
+            font-weight: 700;
+            color: #92400e;
+            margin-bottom: 8px;
+        }
+
+        .case-category {
+            font-size: 12px;
+            color: #b45309;
+            margin-bottom: 10px;
+        }
+
+        .case-story {
+            font-size: 13px;
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        .cta-section {
+            background: linear-gradient(135deg, #92400e 0%, #d97706 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .cta-title {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .cta-desc {
+            font-size: 16px;
+            margin-bottom: 25px;
+            opacity: 0.9;
+            line-height: 1.7;
+        }
+
+        .btn-cta {
+            padding: 14px 35px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Noto Sans TC', sans-serif;
+            background: white;
+            color: #92400e;
+            margin: 0 8px;
+        }
+
+        .btn-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 255, 255, 0.3);
+        }
+
+        .resource-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .resource-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .resource-card:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .resource-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .resource-title {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .resource-desc {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .framework-grid {
+                grid-template-columns: 1fr;
+            }
+            .case-grid {
+                grid-template-columns: 1fr;
+            }
+            .resource-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>📖 品牌故事工坊診斷</h1>
+            <p class="subtitle">
+                系統化評估品牌故事完整性與感染力 | 診斷故事核心、結構、情感、傳播、應用五大維度<br>
+                獲得專業故事構建框架與經典案例 | 打造打動人心的品牌故事
+            </p>
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-value">5</div>
+                    <div class="stat-label">診斷維度</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">15</div>
+                    <div class="stat-label">專業問題</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">3分鐘</div>
+                    <div class="stat-label">完成測試</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+
+        <!-- Question Pages -->
+        <div id="question-pages">
+            <!-- Part 1: 故事核心完整性 -->
+            <div class="card question-page" data-part="1">
+                <div class="section-header">
+                    <div class="section-icon">💎</div>
+                    <div class="section-title">
+                        <h2>維度一:故事核心完整性</h2>
+                        <p>評估品牌起源、使命願景與核心價值觀</p>
+                    </div>
+                </div>
+
+                <div class="question" data-question="1">
+                    <div class="question-text">1. 您的品牌是否有清晰的起源故事(為什麼創立)?</div>
+                    <div class="question-hint">💡 起源故事是品牌故事的基礎。優秀的起源故事能回答「為什麼這個品牌必須存在」。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 有完整的起源故事,且打動人心</div>
+                        <div class="option" data-value="7">B. 有起源故事,但不夠生動</div>
+                        <div class="option" data-value="3">C. 起源故事比較平淡</div>
+                        <div class="option" data-value="0">D. 沒有起源故事</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="2">
+                    <div class="question-text">2. 您的品牌使命與願景是否能引發情感共鳴?</div>
+                    <div class="question-hint">💡 使命願景不是口號,而是品牌存在的意義。例如:「讓天下沒有難做的生意」(阿里巴巴)。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 非常清晰,且能打動目標受眾</div>
+                        <div class="option" data-value="7">B. 有使命願景,但不夠感人</div>
+                        <div class="option" data-value="3">C. 使命願景比較空洞</div>
+                        <div class="option" data-value="0">D. 沒有明確的使命願景</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="3">
+                    <div class="question-text">3. 您的品牌核心價值觀是否貫穿品牌故事?</div>
+                    <div class="question-hint">💡 價值觀是品牌的靈魂。優秀的品牌故事會通過具體事件展現價值觀。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 價值觀非常鮮明,貫穿始終</div>
+                        <div class="option" data-value="7">B. 有價值觀,但不夠突出</div>
+                        <div class="option" data-value="3">C. 價值觀模糊</div>
+                        <div class="option" data-value="0">D. 沒有明確的價值觀</div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="prevPart()" style="visibility: hidden;">上一步</button>
+                    <button class="btn btn-primary" onclick="nextPart()">下一步</button>
+                </div>
+            </div>
+
+            <!-- Part 2: 故事結構完整性 -->
+            <div class="card question-page" data-part="2" style="display: none;">
+                <div class="section-header">
+                    <div class="section-icon">🏗️</div>
+                    <div class="section-title">
+                        <h2>維度二:故事結構完整性</h2>
+                        <p>評估故事起承轉合、衝突設計與細節呈現</p>
+                    </div>
+                </div>
+
+                <div class="question" data-question="4">
+                    <div class="question-text">4. 您的品牌故事是否有清晰的起承轉合?</div>
+                    <div class="question-hint">💡 好故事需要結構。建議使用「英雄之旅」框架:挑戰→轉折→行動→成果→願景。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 有完整的故事結構(起點/轉折/行動/成果)</div>
+                        <div class="option" data-value="7">B. 有故事框架,但不夠完整</div>
+                        <div class="option" data-value="3">C. 故事比較零散,缺乏結構</div>
+                        <div class="option" data-value="0">D. 沒有故事結構</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="5">
+                    <div class="question-text">5. 您的品牌故事中是否有明確的衝突或挑戰?</div>
+                    <div class="question-hint">💡 衝突是故事的核心。沒有衝突的故事是流水帳,無法打動人心。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 有生動的衝突情節,引人入勝</div>
+                        <div class="option" data-value="7">B. 有衝突,但不夠戲劇化</div>
+                        <div class="option" data-value="3">C. 衝突比較平淡</div>
+                        <div class="option" data-value="0">D. 沒有衝突</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="6">
+                    <div class="question-text">6. 您的品牌故事是否有具體的細節讓故事更真實?</div>
+                    <div class="question-hint">💡 細節決定真實感。例如:「凌晨 3 點的辦公室」比「加班很辛苦」更有畫面感。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 有豐富的細節,讓人身臨其境</div>
+                        <div class="option" data-value="7">B. 有一些細節,但不夠生動</div>
+                        <div class="option" data-value="3">C. 細節很少,比較抽象</div>
+                        <div class="option" data-value="0">D. 完全沒有細節</div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="prevPart()">上一步</button>
+                    <button class="btn btn-primary" onclick="nextPart()">下一步</button>
+                </div>
+            </div>
+
+            <!-- Part 3: 故事情感感染力 -->
+            <div class="card question-page" data-part="3" style="display: none;">
+                <div class="section-header">
+                    <div class="section-icon">❤️</div>
+                    <div class="section-title">
+                        <h2>維度三:故事情感感染力</h2>
+                        <p>評估情感主線、記憶點與受眾共鳴</p>
+                    </div>
+                </div>
+
+                <div class="question" data-question="7">
+                    <div class="question-text">7. 您的品牌故事傳遞什麼主要情感?</div>
+                    <div class="question-hint">💡 情感是故事的靈魂。優秀的品牌故事會讓人感動、共鳴或受到啟發。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 有明確的情感主線(勵志/溫暖/專業/創新等)</div>
+                        <div class="option" data-value="7">B. 有情感,但不夠強烈</div>
+                        <div class="option" data-value="3">C. 情感比較平淡</div>
+                        <div class="option" data-value="0">D. 沒有情感</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="8">
+                    <div class="question-text">8. 您的品牌故事中是否有讓人印象深刻的情節或金句?</div>
+                    <div class="question-hint">💡 記憶點是故事傳播的關鍵。例如:「Stay Hungry, Stay Foolish」(賈伯斯)。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 有多個記憶點,讓人難忘</div>
+                        <div class="option" data-value="7">B. 有一些記憶點,但不夠突出</div>
+                        <div class="option" data-value="3">C. 記憶點很少</div>
+                        <div class="option" data-value="0">D. 沒有記憶點</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="9">
+                    <div class="question-text">9. 您的目標受眾是否能從品牌故事中產生共鳴?</div>
+                    <div class="question-hint">💡 共鳴度決定傳播力。好故事能讓目標受眾看到自己的影子。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 高度共鳴,客戶經常主動分享</div>
+                        <div class="option" data-value="7">B. 有一定共鳴,但不夠強烈</div>
+                        <div class="option" data-value="3">C. 共鳴度較低</div>
+                        <div class="option" data-value="0">D. 不清楚受眾反應</div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="prevPart()">上一步</button>
+                    <button class="btn btn-primary" onclick="nextPart()">下一步</button>
+                </div>
+            </div>
+
+            <!-- Part 4: 故事傳播力 -->
+            <div class="card question-page" data-part="4" style="display: none;">
+                <div class="section-header">
+                    <div class="section-icon">📢</div>
+                    <div class="section-title">
+                        <h2>維度四:故事傳播力</h2>
+                        <p>評估故事簡潔性、分享度與團隊認同</p>
+                    </div>
+                </div>
+
+                <div class="question" data-question="10">
+                    <div class="question-text">10. 您能否用 3 分鐘清楚講述品牌故事?</div>
+                    <div class="question-hint">💡 簡潔性是傳播的基礎。好故事應該能在 3 分鐘內講清楚核心。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 能簡潔有力地講述,且打動人心</div>
+                        <div class="option" data-value="7">B. 能講述,但需要較長時間</div>
+                        <div class="option" data-value="3">C. 講述比較冗長,重點不清</div>
+                        <div class="option" data-value="0">D. 無法清楚講述</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="11">
+                    <div class="question-text">11. 您的品牌故事是否容易被分享與傳播?</div>
+                    <div class="question-hint">💡 傳播力取決於故事的情感強度與記憶點。好故事會自己傳播。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 非常容易,客戶會主動分享</div>
+                        <div class="option" data-value="7">B. 有一定傳播性,但不夠強</div>
+                        <div class="option" data-value="3">C. 傳播性較弱</div>
+                        <div class="option" data-value="0">D. 幾乎不會被分享</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="12">
+                    <div class="question-text">12. 您的團隊成員是否能統一講述品牌故事?</div>
+                    <div class="question-hint">💡 團隊認同是品牌故事落地的關鍵。每個員工都應該是品牌故事的傳播者。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 所有成員都能講述,且版本一致</div>
+                        <div class="option" data-value="7">B. 部分成員能講述</div>
+                        <div class="option" data-value="3">C. 很少有人能講述</div>
+                        <div class="option" data-value="0">D. 沒有人能講述</div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="prevPart()">上一步</button>
+                    <button class="btn btn-primary" onclick="nextPart()">下一步</button>
+                </div>
+            </div>
+
+            <!-- Part 5: 故事應用完整性 -->
+            <div class="card question-page" data-part="5" style="display: none;">
+                <div class="section-header">
+                    <div class="section-icon">🎬</div>
+                    <div class="section-title">
+                        <h2>維度五:故事應用完整性</h2>
+                        <p>評估短影音應用、觸點貫穿與客戶故事</p>
+                    </div>
+                </div>
+
+                <div class="question" data-question="13">
+                    <div class="question-text">13. 您的品牌故事是否已拆解成短影音內容素材?</div>
+                    <div class="question-hint">💡 短影音是品牌故事傳播的最佳媒介。建議將故事拆解成多個短影音選題。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 已系統拆解,並持續產出短影音</div>
+                        <div class="option" data-value="7">B. 有部分短影音內容</div>
+                        <div class="option" data-value="3">C. 很少用於短影音</div>
+                        <div class="option" data-value="0">D. 從未用於短影音</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="14">
+                    <div class="question-text">14. 您的品牌故事是否貫穿所有品牌觸點?</div>
+                    <div class="question-hint">💡 品牌故事應該貫穿所有觸點,形成一致的品牌體驗。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 所有觸點都體現品牌故事(官網/社交媒體/產品/服務)</div>
+                        <div class="option" data-value="7">B. 部分觸點體現品牌故事</div>
+                        <div class="option" data-value="3">C. 很少觸點體現品牌故事</div>
+                        <div class="option" data-value="0">D. 沒有體現品牌故事</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="15">
+                    <div class="question-text">15. 您是否有客戶故事支撐品牌故事?</div>
+                    <div class="question-hint">💡 客戶故事是品牌故事的延伸。優秀的品牌會收集並傳播客戶成功故事。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 有豐富的客戶故事,形成故事矩陣</div>
+                        <div class="option" data-value="7">B. 有一些客戶故事</div>
+                        <div class="option" data-value="3">C. 客戶故事很少</div>
+                        <div class="option" data-value="0">D. 沒有客戶故事</div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="prevPart()">上一步</button>
+                    <button class="btn btn-primary" onclick="showResult()">查看診斷結果</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Page -->
+        <div id="result-page" class="result-page">
+            <div class="score-banner">
+                <div class="score-value" id="total-score">0</div>
+                <div class="score-label">品牌故事成熟度評分</div>
+                <div class="score-level" id="score-level">--</div>
+            </div>
+
+            <div class="card">
+                <div class="insight-section">
+                    <div class="insight-title">
+                        <div class="insight-icon">📊</div>
+                        品牌故事五維度雷達圖
+                    </div>
+                    <div class="radar-container">
+                        <canvas id="radarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="insight-section">
+                    <div class="insight-title">
+                        <div class="insight-icon">🔍</div>
+                        診斷摘要
+                    </div>
+                    <p id="diagnosis-summary" style="font-size: 16px; color: #475569; line-height: 1.8;"></p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="insight-section">
+                    <div class="insight-title">
+                        <div class="insight-icon">🚨</div>
+                        關鍵問題診斷
+                    </div>
+                    <div id="key-issues"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="insight-section">
+                    <div class="insight-title">
+                        <div class="insight-icon">🛠️</div>
+                        品牌故事構建框架
+                    </div>
+                    <p style="font-size: 14px; color: #64748b; margin-bottom: 15px; line-height: 1.6;">
+                        系統化的故事構建框架,幫助您從零到一打造打動人心的品牌故事:
+                    </p>
+                    <div class="framework-grid">
+                        <div class="framework-card">
+                            <div class="framework-title">📖 英雄之旅故事模板</div>
+                            <div class="framework-desc">基於經典故事學原理,構建完整的品牌故事結構。</div>
+                            <div class="framework-tools"><strong>包含:</strong> 起點→轉折→行動→成果→願景五步法</div>
+                        </div>
+                        <div class="framework-card">
+                            <div class="framework-title">🎨 品牌故事畫布</div>
+                            <div class="framework-desc">一頁紙梳理品牌故事的核心元素與邏輯關係。</div>
+                            <div class="framework-tools"><strong>包含:</strong> 起源/使命/價值觀/衝突/成果/願景</div>
+                        </div>
+                        <div class="framework-card">
+                            <div class="framework-title">❤️ 情感設計工具</div>
+                            <div class="framework-desc">設計故事的情感主線與記憶點,提升感染力。</div>
+                            <div class="framework-tools"><strong>包含:</strong> 情感曲線圖、記憶點設計表、金句提煉法</div>
+                        </div>
+                        <div class="framework-card">
+                            <div class="framework-title">🎬 短影音選題拆解表</div>
+                            <div class="framework-desc">將品牌故事拆解成 20+ 短影音選題,系統化傳播。</div>
+                            <div class="framework-tools"><strong>包含:</strong> 起源故事/創業故事/產品故事/客戶故事</div>
+                        </div>
+                        <div class="framework-card">
+                            <div class="framework-title">👥 客戶故事收集模板</div>
+                            <div class="framework-desc">系統化收集客戶成功故事,形成故事矩陣。</div>
+                            <div class="framework-tools"><strong>包含:</strong> 訪談問題清單、故事結構模板、視頻腳本</div>
+                        </div>
+                        <div class="framework-card">
+                            <div class="framework-title">📝 故事傳播手冊</div>
+                            <div class="framework-desc">確保團隊統一講述品牌故事,提升傳播一致性。</div>
+                            <div class="framework-tools"><strong>包含:</strong> 3 分鐘版/1 分鐘版/30 秒版故事腳本</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="insight-section">
+                    <div class="insight-title">
+                        <div class="insight-icon">🏆</div>
+                        經典品牌故事案例
+                    </div>
+                    <p style="font-size: 14px; color: #64748b; margin-bottom: 15px; line-height: 1.6;">
+                        學習不同類型的經典品牌故事,了解他們的故事邏輯與情感設計:
+                    </p>
+                    <div class="case-grid">
+                        <div class="case-card">
+                            <div class="case-brand">阿里巴巴</div>
+                            <div class="case-category">創業故事</div>
+                            <div class="case-story"><strong>核心:</strong> 馬雲 18 羅漢創業,讓天下沒有難做的生意。<strong>情感:</strong> 勵志、堅持。<strong>記憶點:</strong> 湖畔花園、18 羅漢。</div>
+                        </div>
+                        <div class="case-card">
+                            <div class="case-brand">小米</div>
+                            <div class="case-category">創業故事</div>
+                            <div class="case-story"><strong>核心:</strong> 雷軍 40 歲重新創業,為發燒而生。<strong>情感:</strong> 夢想、創新。<strong>記憶點:</strong> Are you OK、小米粥。</div>
+                        </div>
+                        <div class="case-card">
+                            <div class="case-brand">蘋果</div>
+                            <div class="case-category">產品故事</div>
+                            <div class="case-story"><strong>核心:</strong> 賈伯斯車庫創業,改變世界。<strong>情感:</strong> 創新、完美主義。<strong>記憶點:</strong> Think Different、一千首歌裝進口袋。</div>
+                        </div>
+                        <div class="case-card">
+                            <div class="case-brand">特斯拉</div>
+                            <div class="case-category">產品故事</div>
+                            <div class="case-story"><strong>核心:</strong> 馬斯克要拯救地球,加速可持續能源轉型。<strong>情感:</strong> 使命感、未來感。<strong>記憶點:</strong> 火箭回收、火星計畫。</div>
+                        </div>
+                        <div class="case-card">
+                            <div class="case-brand">星巴克</div>
+                            <div class="case-category">使命故事</div>
+                            <div class="case-story"><strong>核心:</strong> 打造「第三空間」,連結人與人。<strong>情感:</strong> 溫暖、歸屬感。<strong>記憶點:</strong> 手寫名字、咖啡師文化。</div>
+                        </div>
+                        <div class="case-card">
+                            <div class="case-brand">Patagonia</div>
+                            <div class="case-category">使命故事</div>
+                            <div class="case-story"><strong>核心:</strong> 我們的地球是唯一的股東,環保至上。<strong>情感:</strong> 責任感、行動力。<strong>記憶點:</strong> Don't Buy This Jacket 廣告。</div>
+                        </div>
+                        <div class="case-card">
+                            <div class="case-brand">Airbnb</div>
+                            <div class="case-category">客戶故事</div>
+                            <div class="case-story"><strong>核心:</strong> 讓陌生人成為朋友,Belong Anywhere。<strong>情感:</strong> 信任、連結。<strong>記憶點:</strong> 房東與房客的溫暖故事。</div>
+                        </div>
+                        <div class="case-card">
+                            <div class="case-brand">Uber</div>
+                            <div class="case-category">客戶故事</div>
+                            <div class="case-story"><strong>核心:</strong> 讓出行更便捷,每個人都是司機。<strong>情感:</strong> 便利、賦能。<strong>記憶點:</strong> 一鍵叫車、司機創業故事。</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="cta-section">
+                    <h3 class="cta-title" id="cta-title">下一步:系統構建品牌故事</h3>
+                    <p class="cta-desc" id="cta-desc">
+                        根據您的診斷結果,我們為您推薦專業的品牌故事構建解決方案
+                    </p>
+                    <button class="btn-cta" id="cta-primary-btn">
+                        <span id="cta-primary-text">報名品牌故事構建工坊</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="insight-section">
+                    <div class="insight-title">
+                        <div class="insight-icon">🎁</div>
+                        免費資源推薦
+                    </div>
+                    <div class="resource-grid">
+                        <div class="resource-card" onclick="window.open('https://www.bosstown.biz/38', '_blank')">
+                            <div class="resource-icon">📋</div>
+                            <div class="resource-title">品牌戰略自檢清單</div>
+                            <div class="resource-desc">50 個關鍵問題全面診斷</div>
+                        </div>
+                        <div class="resource-card" onclick="window.open('https://www.bosstown.biz/39', '_blank')">
+                            <div class="resource-icon">📚</div>
+                            <div class="resource-title">品牌定位案例庫</div>
+                            <div class="resource-desc">20+ 成功案例深度解析</div>
+                        </div>
+                        <div class="resource-card" onclick="window.open('https://www.bosstown.biz/40', '_blank')">
+                            <div class="resource-icon">🎓</div>
+                            <div class="resource-title">品牌戰略公開課</div>
+                            <div class="resource-desc">60 分鐘精華課程免費看</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="button-group" style="justify-content: center; border-top: none; margin-top: 30px;">
+                <button class="btn btn-primary" onclick="resetTest()">重新測試</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPart = 1;
+        const totalParts = 5;
+        const answers = {};
+
+        // Option selection
+        document.querySelectorAll('.option').forEach(option => {
+            option.addEventListener('click', function() {
+                const question = this.closest('.question');
+                const questionNum = question.dataset.question;
+                
+                // Remove selected class from siblings
+                question.querySelectorAll('.option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                
+                // Add selected class
+                this.classList.add('selected');
+                
+                // Store answer
+                answers[questionNum] = parseInt(this.dataset.value);
+            });
+        });
+
+        function nextPart() {
+            // Check if all questions in current part are answered
+            const currentPage = document.querySelector(`.question-page[data-part="${currentPart}"]`);
+            const questions = currentPage.querySelectorAll('.question');
+            let allAnswered = true;
+            
+            questions.forEach(q => {
+                const questionNum = q.dataset.question;
+                if (!answers[questionNum] && answers[questionNum] !== 0) {
+                    allAnswered = false;
+                }
+            });
+            
+            if (!allAnswered) {
+                alert('請回答所有問題後再繼續');
+                return;
+            }
+            
+            // Hide current part
+            currentPage.style.display = 'none';
+            
+            // Show next part
+            currentPart++;
+            const nextPage = document.querySelector(`.question-page[data-part="${currentPart}"]`);
+            nextPage.style.display = 'block';
+            
+            // Update progress
+            updateProgress();
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        function prevPart() {
+            // Hide current part
+            const currentPage = document.querySelector(`.question-page[data-part="${currentPart}"]`);
+            currentPage.style.display = 'none';
+            
+            // Show previous part
+            currentPart--;
+            const prevPage = document.querySelector(`.question-page[data-part="${currentPart}"]`);
+            prevPage.style.display = 'block';
+            
+            // Update progress
+            updateProgress();
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        function updateProgress() {
+            const progress = (currentPart / totalParts) * 100;
+            document.getElementById('progress-fill').style.width = progress + '%';
+        }
+
+        function showResult() {
+            // Check if all questions are answered
+            const lastPage = document.querySelector(`.question-page[data-part="${currentPart}"]`);
+            const questions = lastPage.querySelectorAll('.question');
+            let allAnswered = true;
+            
+            questions.forEach(q => {
+                const questionNum = q.dataset.question;
+                if (!answers[questionNum] && answers[questionNum] !== 0) {
+                    allAnswered = false;
+                }
+            });
+            
+            if (!allAnswered) {
+                alert('請回答所有問題後再查看結果');
+                return;
+            }
+            
+            // Calculate result
+            const result = calculateResult();
+            
+            // Hide question pages
+            document.getElementById('question-pages').style.display = 'none';
+            document.querySelector('.progress-bar').style.display = 'none';
+            
+            // Show result page
+            document.getElementById('result-page').style.display = 'block';
+            
+            // Display results
+            displayResults(result);
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        function calculateResult() {
+            // Calculate dimension scores
+            const dimensions = {
+                core: (answers['1'] || 0) + (answers['2'] || 0) + (answers['3'] || 0), // 故事核心
+                structure: (answers['4'] || 0) + (answers['5'] || 0) + (answers['6'] || 0), // 故事結構
+                emotion: (answers['7'] || 0) + (answers['8'] || 0) + (answers['9'] || 0), // 情感感染力
+                spread: (answers['10'] || 0) + (answers['11'] || 0) + (answers['12'] || 0), // 傳播力
+                application: (answers['13'] || 0) + (answers['14'] || 0) + (answers['15'] || 0) // 應用完整性
+            };
+            
+            // Calculate total score
+            const totalScore = Object.values(dimensions).reduce((a, b) => a + b, 0);
+            
+            // Determine level
+            let level, levelDesc, levelColor;
+            if (totalScore >= 120) {
+                level = '卓越級';
+                levelDesc = '故事完整,感染力強,傳播廣泛';
+                levelColor = '#10b981';
+            } else if (totalScore >= 90) {
+                level = '優良級';
+                levelDesc = '故事基本完整,需優化細節';
+                levelColor = '#3b82f6';
+            } else if (totalScore >= 60) {
+                level = '及格級';
+                levelDesc = '故事不夠系統,需專業指導';
+                levelColor = '#f59e0b';
+            } else {
+                level = '待建設級';
+                levelDesc = '缺乏品牌故事,建議從零構建';
+                levelColor = '#ef4444';
+            }
+            
+            return {
+                totalScore,
+                level,
+                levelDesc,
+                levelColor,
+                dimensions
+            };
+        }
+
+        function displayResults(result) {
+            // Display total score
+            document.getElementById('total-score').textContent = result.totalScore;
+            document.getElementById('score-level').textContent = result.level + ' - ' + result.levelDesc;
+            
+            // Display diagnosis summary
+            let summary = '';
+            if (result.totalScore >= 120) {
+                summary = '恭喜!您的品牌故事已達卓越水平,故事核心清晰、結構完整、情感強烈、傳播廣泛、應用系統。建議持續優化故事細節,並系統化產出短影音內容,擴大品牌故事的傳播力與影響力。';
+            } else if (result.totalScore >= 90) {
+                summary = '您的品牌故事基本完整,已具備良好的故事基礎。但在細節層面仍有優化空間,建議針對薄弱環節進行專項提升,例如:強化情感設計、增加記憶點、優化短影音應用等。';
+            } else if (result.totalScore >= 60) {
+                summary = '您的品牌故事不夠系統,存在明顯短板。建議參加品牌故事構建工坊,學習系統化的故事構建方法論,從故事核心、結構、情感、傳播、應用五個維度全面提升。';
+            } else {
+                summary = '警告:您的品牌缺乏系統化的品牌故事,這可能導致品牌缺乏情感連結、難以傳播、轉化率低。強烈建議從零開始構建品牌故事,或尋求一對一顧問服務。';
+            }
+            document.getElementById('diagnosis-summary').textContent = summary;
+            
+            // Display radar chart
+            displayRadarChart(result.dimensions);
+            
+            // Display key issues
+            displayKeyIssues(result.dimensions);
+            
+            // Update CTA
+            updateCTA(result);
+        }
+
+        function displayRadarChart(dimensions) {
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['故事核心完整性', '故事結構完整性', '故事情感感染力', '故事傳播力', '故事應用完整性'],
+                    datasets: [{
+                        label: '您的分數',
+                        data: [
+                            dimensions.core,
+                            dimensions.structure,
+                            dimensions.emotion,
+                            dimensions.spread,
+                            dimensions.application
+                        ],
+                        backgroundColor: 'rgba(245, 158, 11, 0.2)',
+                        borderColor: 'rgba(245, 158, 11, 1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(245, 158, 11, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(245, 158, 11, 1)'
+                    }]
+                },
+                options: {
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 30,
+                            ticks: {
+                                stepSize: 10
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        function displayKeyIssues(dimensions) {
+            const issuesContainer = document.getElementById('key-issues');
+            issuesContainer.innerHTML = '';
+            
+            const issues = [];
+            
+            // Check each dimension
+            if (dimensions.core < 20) {
+                issues.push({
+                    type: 'critical',
+                    title: '故事核心缺失',
+                    impact: '沒有起源故事、使命願景模糊、價值觀不清晰,導致品牌缺乏靈魂,無法建立情感連結。',
+                    solution: '建議:梳理品牌起源(為什麼創立),提煉使命願景(品牌存在的意義),明確核心價值觀(品牌相信什麼)。'
+                });
+            }
+            
+            if (dimensions.structure < 20) {
+                issues.push({
+                    type: 'warning',
+                    title: '故事結構鬆散',
+                    impact: '缺乏起承轉合、沒有衝突、細節不足,導致故事平淡無奇,無法吸引注意力。',
+                    solution: '建議:使用「英雄之旅」框架(挑戰→轉折→行動→成果→願景),設計衝突情節,增加生動細節。'
+                });
+            }
+            
+            if (dimensions.emotion < 20) {
+                issues.push({
+                    type: 'warning',
+                    title: '情感不夠強烈',
+                    impact: '情感主線不清晰、缺乏記憶點、共鳴度低,導致故事無法打動人心,傳播力弱。',
+                    solution: '建議:設計情感主線(勵志/溫暖/專業/創新),提煉記憶點與金句,增強與目標受眾的共鳴。'
+                });
+            }
+            
+            if (dimensions.spread < 20) {
+                issues.push({
+                    type: 'critical',
+                    title: '傳播力不足',
+                    impact: '故事冗長、難以分享、團隊不認同,導致品牌故事無法有效傳播,影響力有限。',
+                    solution: '建議:精簡故事(3 分鐘版本),設計傳播點,建立團隊故事傳播手冊,確保版本一致。'
+                });
+            }
+            
+            if (dimensions.application < 20) {
+                issues.push({
+                    type: 'warning',
+                    title: '應用不完整',
+                    impact: '未用於短影音、未貫穿觸點、缺乏客戶故事,導致品牌故事無法落地,商業價值有限。',
+                    solution: '建議:將故事拆解成短影音選題(20+ 條),貫穿所有品牌觸點,系統收集客戶成功故事。'
+                });
+            }
+            
+            // Display issues
+            issues.forEach(issue => {
+                const issueCard = document.createElement('div');
+                issueCard.className = issue.type === 'critical' ? 'issue-card' : 'issue-card warning';
+                issueCard.innerHTML = `
+                    <div class="issue-title">${issue.type === 'critical' ? '🚨' : '⚠️'} ${issue.title}</div>
+                    <div class="issue-impact"><strong>商業影響:</strong> ${issue.impact}</div>
+                    <div class="issue-solution">${issue.solution}</div>
+                `;
+                issuesContainer.appendChild(issueCard);
+            });
+            
+            if (issues.length === 0) {
+                issuesContainer.innerHTML = '<p style="color: #10b981; font-size: 16px;">✅ 恭喜!您的品牌故事各維度表現優秀,已達卓越水平。</p>';
+            }
+        }
+
+        function updateCTA(result) {
+            let ctaLink;
+            if (result.totalScore < 60) {
+                document.getElementById('cta-title').textContent = '⚠️ 您的品牌缺乏故事,建議從零構建';
+                document.getElementById('cta-desc').textContent = '建議學習《定位故事》課程,掌握品牌故事的構建方法論。';
+                document.getElementById('cta-primary-text').textContent = '報名定位故事課程';
+                ctaLink = 'https://www.bosstown.biz/16';
+            } else if (result.totalScore < 90) {
+                document.getElementById('cta-title').textContent = '您的品牌故事不夠系統,需專業指導';
+                document.getElementById('cta-desc').textContent = '建議學習《心定位的品牌素養》課程,系統掌握品牌故事與定位的結合。';
+                document.getElementById('cta-primary-text').textContent = '報名品牌素養課程';
+                ctaLink = 'https://www.bosstown.biz/11';
+            } else if (result.totalScore < 120) {
+                document.getElementById('cta-title').textContent = '您的品牌故事基本完整,需優化細節';
+                document.getElementById('cta-desc').textContent = '建議學習《短影音的底層邏輯》,提升故事在短影音中的應用能力。';
+                document.getElementById('cta-primary-text').textContent = '報名短影音邏輯課程';
+                ctaLink = 'https://www.bosstown.biz/6';
+            } else {
+                document.getElementById('cta-title').textContent = '恭喜!您的品牌故事已達卓越水平';
+                document.getElementById('cta-desc').textContent = '建議參加《樂高短影音工作坊》,學習如何將故事系統化拆解成短影音內容。';
+                document.getElementById('cta-primary-text').textContent = '報名樂高短影音工作坊';
+                ctaLink = 'https://www.bosstown.biz/23';
+            }
+            
+            // Set button click event
+            const primaryBtn = document.getElementById('cta-primary-btn');
+            primaryBtn.onclick = () => window.open(ctaLink, '_blank');
+        }
+
+        function resetTest() {
+            // Reset answers
+            Object.keys(answers).forEach(key => delete answers[key]);
+            
+            // Reset UI
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // Reset to first part
+            currentPart = 1;
+            document.querySelectorAll('.question-page').forEach((page, index) => {
+                page.style.display = index === 0 ? 'block' : 'none';
+            });
+            
+            // Hide result page
+            document.getElementById('result-page').style.display = 'none';
+            document.getElementById('question-pages').style.display = 'block';
+            document.querySelector('.progress-bar').style.display = 'block';
+            
+            // Reset progress
+            updateProgress();
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        // Initialize
+        updateProgress();
+    </script>
+</body>
+</html>

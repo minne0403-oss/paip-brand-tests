@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>品牌人格分析診斷 - PAIP 品牌分析引擎</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 50%, #f9a8d4 100%);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #831843;
+            font-size: 36px;
+            margin-bottom: 15px;
+            font-weight: 900;
+        }
+
+        .header .subtitle {
+            color: #be185d;
+            font-size: 17px;
+            margin-bottom: 25px;
+            line-height: 1.8;
+        }
+
+        .header .stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #be185d;
+            margin-top: 5px;
+        }
+
+        /* Card */
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 35px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #fce7f3;
+        }
+
+        .section-icon {
+            font-size: 36px;
+        }
+
+        .section-title {
+            flex: 1;
+        }
+
+        .section-title h2 {
+            color: #831843;
+            font-size: 24px;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .section-title p {
+            color: #be185d;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* Question */
+        .question {
+            margin-bottom: 30px;
+        }
+
+        .question-text {
+            font-size: 17px;
+            color: #1e293b;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .question-hint {
+            font-size: 13px;
+            color: #be185d;
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            background: #fce7f3;
+            border-left: 3px solid #ec4899;
+            border-radius: 6px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option {
+            padding: 15px 20px;
+            border: 2px solid #fce7f3;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: white;
+            font-size: 15px;
+            color: #475569;
+        }
+
+        .option:hover {
+            border-color: #ec4899;
+            background: #fce7f3;
+        }
+
+        .option.selected {
+            border-color: #ec4899;
+            background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%);
+            color: #831843;
+            font-weight: 500;
+        }
+
+        /* Button */
+        .button-group {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding-top: 20px;
+            border-top: 2px solid #fce7f3;
+        }
+
+        .btn {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Noto Sans TC', sans-serif;
+        }
+
+        .btn-secondary {
+            background: #fce7f3;
+            color: #be185d;
+        }
+
+        .btn-secondary:hover {
+            background: #fbcfe8;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(236, 72, 153, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Progress */
+        .progress-bar {
+            height: 8px;
+            background: #fce7f3;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ec4899 0%, #db2777 100%);
+            transition: width 0.3s ease;
+        }
+
+        /* Result Page */
+        .result-page {
+            display: none;
+        }
+
+        .score-banner {
+            background: linear-gradient(135deg, #831843 0%, #db2777 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .score-value {
+            font-size: 72px;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .score-label {
+            font-size: 20px;
+            opacity: 0.9;
+            margin-bottom: 15px;
+        }
+
+        .score-level {
+            display: inline-block;
+            padding: 8px 24px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .insight-section {
+            margin-bottom: 30px;
+        }
+
+        .insight-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 20px;
+            font-weight: 700;
+            color: #831843;
+            margin-bottom: 20px;
+        }
+
+        .insight-icon {
+            font-size: 28px;
+        }
+
+        .radar-container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .issue-card {
+            background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+            border-left: 4px solid #ef4444;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .issue-card.warning {
+            background: linear-gradient(135deg, #fef9e8 0%, #fef3c7 100%);
+            border-left-color: #f59e0b;
+        }
+
+        .issue-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .issue-impact {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        .issue-solution {
+            font-size: 13px;
+            color: #475569;
+            padding: 10px 15px;
+            background: white;
+            border-radius: 8px;
+            line-height: 1.5;
+        }
+
+        .archetype-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .archetype-card {
+            background: #fce7f3;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #fbcfe8;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .archetype-card:hover {
+            border-color: #ec4899;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(236, 72, 153, 0.2);
+        }
+
+        .archetype-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .archetype-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: #831843;
+            margin-bottom: 8px;
+        }
+
+        .archetype-desc {
+            font-size: 13px;
+            color: #be185d;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .archetype-brands {
+            font-size: 11px;
+            color: #9f1239;
+            font-weight: 500;
+        }
+
+        .cta-section {
+            background: linear-gradient(135deg, #831843 0%, #db2777 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .cta-title {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .cta-desc {
+            font-size: 16px;
+            margin-bottom: 25px;
+            opacity: 0.9;
+            line-height: 1.7;
+        }
+
+        .btn-cta {
+            padding: 14px 35px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Noto Sans TC', sans-serif;
+            background: white;
+            color: #831843;
+            margin: 0 8px;
+        }
+
+        .btn-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 255, 255, 0.3);
+        }
+
+        .resource-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .resource-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .resource-card:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .resource-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .resource-title {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .resource-desc {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .archetype-grid {
+                grid-template-columns: 1fr;
+            }
+            .resource-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🎭 品牌人格分析診斷</h1>
+            <p class="subtitle">
+                基於 Jennifer Aaker 品牌人格維度理論與榮格原型理論 | 診斷品牌人格清晰度、一致性、差異化、表達力、應用力五大維度<br>
+                獲得 12 種經典品牌原型分析 | 打造獨特且一致的品牌人格
+            </p>
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-value">5</div>
+                    <div class="stat-label">診斷維度</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">15</div>
+                    <div class="stat-label">專業問題</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">12</div>
+                    <div class="stat-label">品牌原型</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+
+        <!-- Question Pages -->
+        <div id="question-pages">
+            <!-- Part 1: 品牌人格清晰度 -->
+            <div class="card question-page" data-part="1">
+                <div class="section-header">
+                    <div class="section-icon">🎯</div>
+                    <div class="section-title">
+                        <h2>維度一:品牌人格清晰度</h2>
+                        <p>評估品牌人格定位的明確程度</p>
+                    </div>
+                </div>
+
+                <div class="question" data-question="1">
+                    <div class="question-text">1. 您的品牌是否有清晰的人格定位?</div>
+                    <div class="question-hint">💡 品牌人格是品牌與消費者建立情感連結的基礎。清晰的品牌人格能提升品牌辨識度與忠誠度。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 非常清晰,團隊與客戶都能準確描述</div>
+                        <div class="option" data-value="7">B. 有大致方向,但不夠具體</div>
+                        <div class="option" data-value="3">C. 比較模糊,沒有統一認知</div>
+                        <div class="option" data-value="0">D. 完全沒有想過品牌人格</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="2">
+                    <div class="question-text">2. 如果您的品牌是一個人,您能否描述 TA 的性格特徵?</div>
+                    <div class="question-hint">💡 品牌人格化是品牌戰略的核心。能清楚描述品牌性格,才能在所有觸點保持一致。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 能清楚描述 5+ 個性格特徵</div>
+                        <div class="option" data-value="7">B. 能描述 2-3 個特徵</div>
+                        <div class="option" data-value="3">C. 只有模糊印象</div>
+                        <div class="option" data-value="0">D. 完全無法描述</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="3">
+                    <div class="question-text">3. 您的品牌人格是否與目標受眾的價值觀一致?</div>
+                    <div class="question-hint">💡 品牌人格必須與目標受眾的價值觀共鳴,才能建立深度連結。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 高度一致,受眾強烈認同</div>
+                        <div class="option" data-value="7">B. 基本一致</div>
+                        <div class="option" data-value="3">C. 有一定差距</div>
+                        <div class="option" data-value="0">D. 不了解受眾價值觀</div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="prevPart()" style="visibility: hidden;">上一步</button>
+                    <button class="btn btn-primary" onclick="nextPart()">下一步</button>
+                </div>
+            </div>
+
+            <!-- Part 2: 品牌人格一致性 -->
+            <div class="card question-page" data-part="2" style="display: none;">
+                <div class="section-header">
+                    <div class="section-icon">🔄</div>
+                    <div class="section-title">
+                        <h2>維度二:品牌人格一致性</h2>
+                        <p>評估品牌人格在各觸點的統一程度</p>
+                    </div>
+                </div>
+
+                <div class="question" data-question="4">
+                    <div class="question-text">4. 您的品牌在所有觸點(官網/社交媒體/短影音/客服)的人格表達是否一致?</div>
+                    <div class="question-hint">💡 品牌人格一致性是建立信任的關鍵。不一致的人格表達會讓消費者困惑。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 非常一致,有統一的人格指南</div>
+                        <div class="option" data-value="7">B. 基本一致,但偶有偏差</div>
+                        <div class="option" data-value="3">C. 不太一致,各觸點風格不同</div>
+                        <div class="option" data-value="0">D. 完全不一致</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="5">
+                    <div class="question-text">5. 您的團隊成員是否能統一傳達品牌人格?</div>
+                    <div class="question-hint">💡 品牌人格需要內化到每個團隊成員。員工是品牌人格的第一傳播者。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 所有成員都能準確傳達</div>
+                        <div class="option" data-value="7">B. 大部分成員能傳達</div>
+                        <div class="option" data-value="3">C. 只有少數成員能傳達</div>
+                        <div class="option" data-value="0">D. 團隊沒有統一認知</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="6">
+                    <div class="question-text">6. 您的短影音內容是否體現了一致的品牌人格?</div>
+                    <div class="question-hint">💡 短影音是品牌人格最直觀的展現。一致的人格能大幅提升品牌辨識度。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 每條短影音都體現品牌人格</div>
+                        <div class="option" data-value="7">B. 大部分內容體現</div>
+                        <div class="option" data-value="3">C. 只有少數內容體現</div>
+                        <div class="option" data-value="0">D. 短影音沒有人格設計</div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="prevPart()">上一步</button>
+                    <button class="btn btn-primary" onclick="nextPart()">下一步</button>
+                </div>
+            </div>
+
+            <!-- Part 3: 品牌人格差異化 -->
+            <div class="card question-page" data-part="3" style="display: none;">
+                <div class="section-header">
+                    <div class="section-icon">⭐</div>
+                    <div class="section-title">
+                        <h2>維度三:品牌人格差異化</h2>
+                        <p>評估品牌人格的獨特性與辨識度</p>
+                    </div>
+                </div>
+
+                <div class="question" data-question="7">
+                    <div class="question-text">7. 您的品牌人格與競爭對手是否有明顯差異?</div>
+                    <div class="question-hint">💡 差異化的品牌人格是競爭優勢。相似的人格會讓品牌淹沒在競爭中。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 非常獨特,一眼就能區分</div>
+                        <div class="option" data-value="7">B. 有一定差異</div>
+                        <div class="option" data-value="3">C. 差異不明顯</div>
+                        <div class="option" data-value="0">D. 與競爭對手很相似</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="8">
+                    <div class="question-text">8. 您的品牌人格是否有獨特的標籤或記憶點?</div>
+                    <div class="question-hint">💡 獨特標籤是品牌人格的記憶錨點。例如:蘋果的「創新」、Nike 的「勇敢」。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 有 3+ 個獨特標籤,受眾印象深刻</div>
+                        <div class="option" data-value="7">B. 有 1-2 個標籤</div>
+                        <div class="option" data-value="3">C. 標籤不夠鮮明</div>
+                        <div class="option" data-value="0">D. 沒有獨特標籤</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="9">
+                    <div class="question-text">9. 您的品牌人格是否能引發情感共鳴?</div>
+                    <div class="question-hint">💡 情感共鳴是品牌忠誠度的基礎。人格化的品牌更容易建立情感連結。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 能引發強烈情感共鳴</div>
+                        <div class="option" data-value="7">B. 有一定共鳴</div>
+                        <div class="option" data-value="3">C. 共鳴較弱</div>
+                        <div class="option" data-value="0">D. 無法引發共鳴</div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="prevPart()">上一步</button>
+                    <button class="btn btn-primary" onclick="nextPart()">下一步</button>
+                </div>
+            </div>
+
+            <!-- Part 4: 品牌人格表達力 -->
+            <div class="card question-page" data-part="4" style="display: none;">
+                <div class="section-header">
+                    <div class="section-icon">💬</div>
+                    <div class="section-title">
+                        <h2>維度四:品牌人格表達力</h2>
+                        <p>評估品牌人格的視覺與語言表達</p>
+                    </div>
+                </div>
+
+                <div class="question" data-question="10">
+                    <div class="question-text">10. 您的品牌是否有統一的語言風格(tone of voice)?</div>
+                    <div class="question-hint">💡 語言風格是品牌人格的重要載體。統一的語言能強化品牌辨識度。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 有明確的語言風格指南</div>
+                        <div class="option" data-value="7">B. 有大致風格,但不夠系統</div>
+                        <div class="option" data-value="3">C. 風格不統一</div>
+                        <div class="option" data-value="0">D. 沒有語言風格設計</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="11">
+                    <div class="question-text">11. 您的品牌視覺設計是否支撐品牌人格?</div>
+                    <div class="question-hint">💡 視覺是品牌人格的第一印象。顏色、字體、圖像都應體現品牌人格。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 視覺完全支撐人格,高度一致</div>
+                        <div class="option" data-value="7">B. 基本支撐</div>
+                        <div class="option" data-value="3">C. 支撐較弱</div>
+                        <div class="option" data-value="0">D. 視覺與人格脫節</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="12">
+                    <div class="question-text">12. 您的短影音人設是否與品牌人格一致?</div>
+                    <div class="question-hint">💡 短影音人設是品牌人格的具象化。一致的人設能強化品牌記憶。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 完全一致,人設就是品牌人格的延伸</div>
+                        <div class="option" data-value="7">B. 基本一致</div>
+                        <div class="option" data-value="3">C. 有一定差距</div>
+                        <div class="option" data-value="0">D. 人設與品牌人格無關</div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="prevPart()">上一步</button>
+                    <button class="btn btn-primary" onclick="nextPart()">下一步</button>
+                </div>
+            </div>
+
+            <!-- Part 5: 品牌人格應用力 -->
+            <div class="card question-page" data-part="5" style="display: none;">
+                <div class="section-header">
+                    <div class="section-icon">🚀</div>
+                    <div class="section-title">
+                        <h2>維度五:品牌人格應用力</h2>
+                        <p>評估品牌人格的實際應用與落地</p>
+                    </div>
+                </div>
+
+                <div class="question" data-question="13">
+                    <div class="question-text">13. 您的品牌人格是否指導內容創作?</div>
+                    <div class="question-hint">💡 品牌人格應該是內容創作的北極星。所有內容都應體現品牌人格。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 所有內容都基於品牌人格創作</div>
+                        <div class="option" data-value="7">B. 大部分內容有指導</div>
+                        <div class="option" data-value="3">C. 很少指導內容創作</div>
+                        <div class="option" data-value="0">D. 內容創作與人格無關</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="14">
+                    <div class="question-text">14. 您的品牌人格是否應用於客戶服務?</div>
+                    <div class="question-hint">💡 客服是品牌人格的重要觸點。一致的人格能提升客戶滿意度。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 客服完全體現品牌人格</div>
+                        <div class="option" data-value="7">B. 大部分時候體現</div>
+                        <div class="option" data-value="3">C. 很少體現</div>
+                        <div class="option" data-value="0">D. 客服與品牌人格無關</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="15">
+                    <div class="question-text">15. 您的品牌人格是否有文檔化的指南?</div>
+                    <div class="question-hint">💡 文檔化的品牌人格指南能確保團隊執行一致性。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 有完整的品牌人格指南手冊</div>
+                        <div class="option" data-value="7">B. 有簡單的文檔</div>
+                        <div class="option" data-value="3">C. 只有口頭傳達</div>
+                        <div class="option" data-value="0">D. 沒有任何文檔</div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="prevPart()">上一步</button>
+                    <button class="btn btn-primary" onclick="showResult()">查看診斷結果</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Page -->
+        <div id="result-page" class="result-page">
+            <div class="score-banner">
+                <div class="score-value" id="total-score">0</div>
+                <div class="score-label">品牌人格成熟度評分</div>
+                <div class="score-level" id="score-level">--</div>
+            </div>
+
+            <div class="card">
+                <div class="insight-section">
+                    <div class="insight-title">
+                        <div class="insight-icon">📊</div>
+                        品牌人格五維度雷達圖
+                    </div>
+                    <div class="radar-container">
+                        <canvas id="radarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="insight-section">
+                    <div class="insight-title">
+                        <div class="insight-icon">🔍</div>
+                        診斷摘要
+                    </div>
+                    <p id="diagnosis-summary" style="font-size: 16px; color: #475569; line-height: 1.8;"></p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="insight-section">
+                    <div class="insight-title">
+                        <div class="insight-icon">🚨</div>
+                        關鍵問題診斷
+                    </div>
+                    <div id="key-issues"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="insight-section">
+                    <div class="insight-title">
+                        <div class="insight-icon">🎭</div>
+                        12 種經典品牌原型
+                    </div>
+                    <p style="font-size: 14px; color: #64748b; margin-bottom: 15px; line-height: 1.6;">
+                        基於榮格原型理論,品牌人格可分為 12 種經典原型。了解您的品牌屬於哪種原型,能幫助您更清晰地構建品牌人格:
+                    </p>
+                    <div class="archetype-grid">
+                        <div class="archetype-card">
+                            <div class="archetype-icon">😇</div>
+                            <div class="archetype-name">天真者</div>
+                            <div class="archetype-desc">純真、樂觀、簡單、快樂</div>
+                            <div class="archetype-brands">案例:可口可樂、迪士尼</div>
+                        </div>
+                        <div class="archetype-card">
+                            <div class="archetype-icon">🧭</div>
+                            <div class="archetype-name">探險家</div>
+                            <div class="archetype-desc">自由、冒險、獨立、探索</div>
+                            <div class="archetype-brands">案例:Jeep、The North Face</div>
+                        </div>
+                        <div class="archetype-card">
+                            <div class="archetype-icon">🧠</div>
+                            <div class="archetype-name">智者</div>
+                            <div class="archetype-desc">知識、智慧、真理、洞察</div>
+                            <div class="archetype-brands">案例:Google、TED</div>
+                        </div>
+                        <div class="archetype-card">
+                            <div class="archetype-icon">🦸</div>
+                            <div class="archetype-name">英雄</div>
+                            <div class="archetype-desc">勇氣、力量、成就、突破</div>
+                            <div class="archetype-brands">案例:Nike、Under Armour</div>
+                        </div>
+                        <div class="archetype-card">
+                            <div class="archetype-icon">⚡</div>
+                            <div class="archetype-name">反叛者</div>
+                            <div class="archetype-desc">革命、顛覆、突破、叛逆</div>
+                            <div class="archetype-brands">案例:Harley-Davidson、Apple</div>
+                        </div>
+                        <div class="archetype-card">
+                            <div class="archetype-icon">✨</div>
+                            <div class="archetype-name">魔法師</div>
+                            <div class="archetype-desc">轉化、夢想、創新、魔力</div>
+                            <div class="archetype-brands">案例:Disney、Tesla</div>
+                        </div>
+                        <div class="archetype-card">
+                            <div class="archetype-icon">👥</div>
+                            <div class="archetype-name">凡人</div>
+                            <div class="archetype-desc">親和、真實、接地氣、平等</div>
+                            <div class="archetype-brands">案例:IKEA、Levi's</div>
+                        </div>
+                        <div class="archetype-card">
+                            <div class="archetype-icon">❤️</div>
+                            <div class="archetype-name">情人</div>
+                            <div class="archetype-desc">激情、親密、感性、浪漫</div>
+                            <div class="archetype-brands">案例:Chanel、Victoria's Secret</div>
+                        </div>
+                        <div class="archetype-card">
+                            <div class="archetype-icon">🤡</div>
+                            <div class="archetype-name">小丑</div>
+                            <div class="archetype-desc">快樂、幽默、娛樂、輕鬆</div>
+                            <div class="archetype-brands">案例:M&M's、Old Spice</div>
+                        </div>
+                        <div class="archetype-card">
+                            <div class="archetype-icon">🤗</div>
+                            <div class="archetype-name">照顧者</div>
+                            <div class="archetype-desc">關懷、保護、服務、溫暖</div>
+                            <div class="archetype-brands">案例:Johnson & Johnson、Volvo</div>
+                        </div>
+                        <div class="archetype-card">
+                            <div class="archetype-icon">🎨</div>
+                            <div class="archetype-name">創造者</div>
+                            <div class="archetype-desc">創意、想像、表達、藝術</div>
+                            <div class="archetype-brands">案例:Lego、Adobe</div>
+                        </div>
+                        <div class="archetype-card">
+                            <div class="archetype-icon">👑</div>
+                            <div class="archetype-name">統治者</div>
+                            <div class="archetype-desc">控制、領導、權威、卓越</div>
+                            <div class="archetype-brands">案例:Mercedes-Benz、Rolex</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="cta-section">
+                    <h3 class="cta-title" id="cta-title">下一步:系統構建品牌人格</h3>
+                    <p class="cta-desc" id="cta-desc">
+                        根據您的診斷結果,我們為您推薦專業的品牌人格構建解決方案
+                    </p>
+                    <button class="btn-cta" id="cta-primary-btn">
+                        <span id="cta-primary-text">報名品牌人格構建課程</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="insight-section">
+                    <div class="insight-title">
+                        <div class="insight-icon">🎁</div>
+                        免費資源推薦
+                    </div>
+                    <div class="resource-grid">
+                        <div class="resource-card" onclick="window.open('https://www.bosstown.biz/38', '_blank')">
+                            <div class="resource-icon">📋</div>
+                            <div class="resource-title">品牌戰略自檢清單</div>
+                            <div class="resource-desc">50 個關鍵問題全面診斷</div>
+                        </div>
+                        <div class="resource-card" onclick="window.open('https://www.bosstown.biz/39', '_blank')">
+                            <div class="resource-icon">📚</div>
+                            <div class="resource-title">品牌定位案例庫</div>
+                            <div class="resource-desc">20+ 成功案例深度解析</div>
+                        </div>
+                        <div class="resource-card" onclick="window.open('https://www.bosstown.biz/40', '_blank')">
+                            <div class="resource-icon">🎓</div>
+                            <div class="resource-title">品牌戰略公開課</div>
+                            <div class="resource-desc">60 分鐘精華課程免費看</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="button-group" style="justify-content: center; border-top: none; margin-top: 30px;">
+                <button class="btn btn-primary" onclick="resetTest()">重新測試</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPart = 1;
+        const totalParts = 5;
+        const answers = {};
+
+        // Option selection
+        document.querySelectorAll('.option').forEach(option => {
+            option.addEventListener('click', function() {
+                const question = this.closest('.question');
+                const questionNum = question.dataset.question;
+                
+                // Remove selected class from siblings
+                question.querySelectorAll('.option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                
+                // Add selected class
+                this.classList.add('selected');
+                
+                // Store answer
+                answers[questionNum] = parseInt(this.dataset.value);
+            });
+        });
+
+        function nextPart() {
+            // Check if all questions in current part are answered
+            const currentPage = document.querySelector(`.question-page[data-part="${currentPart}"]`);
+            const questions = currentPage.querySelectorAll('.question');
+            let allAnswered = true;
+            
+            questions.forEach(q => {
+                const questionNum = q.dataset.question;
+                if (!answers[questionNum] && answers[questionNum] !== 0) {
+                    allAnswered = false;
+                }
+            });
+            
+            if (!allAnswered) {
+                alert('請回答所有問題後再繼續');
+                return;
+            }
+            
+            // Hide current part
+            currentPage.style.display = 'none';
+            
+            // Show next part
+            currentPart++;
+            const nextPage = document.querySelector(`.question-page[data-part="${currentPart}"]`);
+            nextPage.style.display = 'block';
+            
+            // Update progress
+            updateProgress();
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        function prevPart() {
+            // Hide current part
+            const currentPage = document.querySelector(`.question-page[data-part="${currentPart}"]`);
+            currentPage.style.display = 'none';
+            
+            // Show previous part
+            currentPart--;
+            const prevPage = document.querySelector(`.question-page[data-part="${currentPart}"]`);
+            prevPage.style.display = 'block';
+            
+            // Update progress
+            updateProgress();
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        function updateProgress() {
+            const progress = (currentPart / totalParts) * 100;
+            document.getElementById('progress-fill').style.width = progress + '%';
+        }
+
+        function showResult() {
+            // Check if all questions are answered
+            const lastPage = document.querySelector(`.question-page[data-part="${currentPart}"]`);
+            const questions = lastPage.querySelectorAll('.question');
+            let allAnswered = true;
+            
+            questions.forEach(q => {
+                const questionNum = q.dataset.question;
+                if (!answers[questionNum] && answers[questionNum] !== 0) {
+                    allAnswered = false;
+                }
+            });
+            
+            if (!allAnswered) {
+                alert('請回答所有問題後再查看結果');
+                return;
+            }
+            
+            // Calculate result
+            const result = calculateResult();
+            
+            // Hide question pages
+            document.getElementById('question-pages').style.display = 'none';
+            document.querySelector('.progress-bar').style.display = 'none';
+            
+            // Show result page
+            document.getElementById('result-page').style.display = 'block';
+            
+            // Display results
+            displayResults(result);
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        function calculateResult() {
+            // Calculate dimension scores
+            const dimensions = {
+                clarity: (answers['1'] || 0) + (answers['2'] || 0) + (answers['3'] || 0), // 清晰度
+                consistency: (answers['4'] || 0) + (answers['5'] || 0) + (answers['6'] || 0), // 一致性
+                differentiation: (answers['7'] || 0) + (answers['8'] || 0) + (answers['9'] || 0), // 差異化
+                expression: (answers['10'] || 0) + (answers['11'] || 0) + (answers['12'] || 0), // 表達力
+                application: (answers['13'] || 0) + (answers['14'] || 0) + (answers['15'] || 0) // 應用力
+            };
+            
+            // Calculate total score
+            const totalScore = Object.values(dimensions).reduce((a, b) => a + b, 0);
+            
+            // Determine level
+            let level, levelDesc, levelColor;
+            if (totalScore >= 120) {
+                level = '卓越級';
+                levelDesc = '品牌人格清晰且一致,辨識度高';
+                levelColor = '#10b981';
+            } else if (totalScore >= 90) {
+                level = '優良級';
+                levelDesc = '品牌人格基本清晰,需優化一致性';
+                levelColor = '#3b82f6';
+            } else if (totalScore >= 60) {
+                level = '及格級';
+                levelDesc = '品牌人格不夠清晰,需系統構建';
+                levelColor = '#f59e0b';
+            } else {
+                level = '待建設級';
+                levelDesc = '品牌缺乏人格,急需建立';
+                levelColor = '#ef4444';
+            }
+            
+            return {
+                totalScore,
+                level,
+                levelDesc,
+                levelColor,
+                dimensions
+            };
+        }
+
+        function displayResults(result) {
+            // Display total score
+            document.getElementById('total-score').textContent = result.totalScore;
+            document.getElementById('score-level').textContent = result.level + ' - ' + result.levelDesc;
+            
+            // Display diagnosis summary
+            let summary = '';
+            if (result.totalScore >= 120) {
+                summary = '恭喜!您的品牌人格清晰且一致,在清晰度、一致性、差異化、表達力、應用力五個維度都表現優秀。建議將品牌人格系統化應用於短影音內容創作,進一步提升品牌辨識度與情感連結。';
+            } else if (result.totalScore >= 90) {
+                summary = '您的品牌人格基本清晰,已具備良好的人格基礎。但在部分維度仍有優化空間,建議參加品牌人格優化工作坊,系統提升品牌人格的一致性與表達力,強化品牌辨識度。';
+            } else if (result.totalScore >= 60) {
+                summary = '您的品牌人格不夠清晰,存在明顯短板。建議學習品牌人格構建課程,從清晰度、一致性、差異化、表達力、應用力五個維度系統構建品牌人格,打造獨特且一致的品牌形象。';
+            } else {
+                summary = '警告:您的品牌缺乏人格,這可能導致品牌辨識度低、情感連結弱、客戶忠誠度差。強烈建議預約品牌人格顧問服務,從零開始系統化構建品牌人格,建立品牌與消費者的情感連結。';
+            }
+            document.getElementById('diagnosis-summary').textContent = summary;
+            
+            // Display radar chart
+            displayRadarChart(result.dimensions);
+            
+            // Display key issues
+            displayKeyIssues(result.dimensions);
+            
+            // Update CTA
+            updateCTA(result);
+        }
+
+        function displayRadarChart(dimensions) {
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['人格清晰度', '人格一致性', '人格差異化', '人格表達力', '人格應用力'],
+                    datasets: [{
+                        label: '您的分數',
+                        data: [
+                            dimensions.clarity,
+                            dimensions.consistency,
+                            dimensions.differentiation,
+                            dimensions.expression,
+                            dimensions.application
+                        ],
+                        backgroundColor: 'rgba(236, 72, 153, 0.2)',
+                        borderColor: 'rgba(236, 72, 153, 1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(236, 72, 153, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(236, 72, 153, 1)'
+                    }]
+                },
+                options: {
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 30,
+                            ticks: {
+                                stepSize: 10
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        function displayKeyIssues(dimensions) {
+            const issuesContainer = document.getElementById('key-issues');
+            issuesContainer.innerHTML = '';
+            
+            const issues = [];
+            
+            // Check each dimension
+            if (dimensions.clarity < 20) {
+                issues.push({
+                    type: 'critical',
+                    title: '品牌人格清晰度不足',
+                    impact: '品牌人格定位模糊,團隊與客戶無法準確描述品牌性格,導致品牌辨識度低、情感連結弱。',
+                    solution: '建議:明確品牌人格定位,清楚描述品牌性格特徵(5+ 個),確保品牌人格與目標受眾價值觀一致。'
+                });
+            }
+            
+            if (dimensions.consistency < 20) {
+                issues.push({
+                    type: 'warning',
+                    title: '品牌人格一致性較弱',
+                    impact: '品牌在不同觸點的人格表達不一致,團隊無法統一傳達品牌人格,導致消費者困惑、信任度低。',
+                    solution: '建議:制定統一的品牌人格指南,培訓團隊成員,確保所有觸點(官網/社交媒體/短影音/客服)人格表達一致。'
+                });
+            }
+            
+            if (dimensions.differentiation < 20) {
+                issues.push({
+                    type: 'warning',
+                    title: '品牌人格差異化不足',
+                    impact: '品牌人格與競爭對手相似,缺乏獨特標籤與記憶點,無法引發情感共鳴,導致品牌淹沒在競爭中。',
+                    solution: '建議:打造獨特的品牌人格標籤(3+ 個),與競爭對手明顯區隔,建立情感共鳴,提升品牌忠誠度。'
+                });
+            }
+            
+            if (dimensions.expression < 20) {
+                issues.push({
+                    type: 'critical',
+                    title: '品牌人格表達力不足',
+                    impact: '缺乏統一的語言風格,視覺設計與人格脫節,短影音人設與品牌人格不一致,導致品牌辨識度低。',
+                    solution: '建議:制定明確的語言風格指南(tone of voice),確保視覺設計支撐品牌人格,短影音人設與品牌人格高度一致。'
+                });
+            }
+            
+            if (dimensions.application < 20) {
+                issues.push({
+                    type: 'critical',
+                    title: '品牌人格應用力不足',
+                    impact: '品牌人格未指導內容創作與客戶服務,缺乏文檔化指南,導致品牌人格無法落地執行。',
+                    solution: '建議:將品牌人格應用於所有內容創作與客戶服務,制定完整的品牌人格指南手冊,確保團隊執行一致性。'
+                });
+            }
+            
+            // Display issues
+            issues.forEach(issue => {
+                const issueCard = document.createElement('div');
+                issueCard.className = issue.type === 'critical' ? 'issue-card' : 'issue-card warning';
+                issueCard.innerHTML = `
+                    <div class="issue-title">${issue.type === 'critical' ? '🚨' : '⚠️'} ${issue.title}</div>
+                    <div class="issue-impact"><strong>商業影響:</strong> ${issue.impact}</div>
+                    <div class="issue-solution">${issue.solution}</div>
+                `;
+                issuesContainer.appendChild(issueCard);
+            });
+            
+            if (issues.length === 0) {
+                issuesContainer.innerHTML = '<p style="color: #10b981; font-size: 16px;">✅ 恭喜!您的品牌人格各維度表現優秀,已達卓越水平。</p>';
+            }
+        }
+
+        function updateCTA(result) {
+            let ctaLink;
+            if (result.totalScore < 60) {
+                document.getElementById('cta-title').textContent = '⚠️ 您的品牌缺乏人格,急需建立';
+                document.getElementById('cta-desc').textContent = '建議參加《心定位:從0到1的定局之戰》線下實作課程,系統化構建品牌人格。';
+                document.getElementById('cta-primary-text').textContent = '報名心定位實作課程';
+                ctaLink = 'https://www.bosstown.biz/p-4p-01';
+            } else if (result.totalScore < 90) {
+                document.getElementById('cta-title').textContent = '您的品牌人格不夠清晰,需系統構建';
+                document.getElementById('cta-desc').textContent = '建議學習《心定位的品牌素養》課程,掌握品牌人格構建的完整方法論。';
+                document.getElementById('cta-primary-text').textContent = '報名品牌素養課程';
+                ctaLink = 'https://www.bosstown.biz/11';
+            } else if (result.totalScore < 120) {
+                document.getElementById('cta-title').textContent = '您的品牌人格基本清晰,需優化一致性';
+                document.getElementById('cta-desc').textContent = '建議學習《定位故事》課程,提升品牌人格的表達一致性與故事化能力。';
+                document.getElementById('cta-primary-text').textContent = '報名定位故事課程';
+                ctaLink = 'https://www.bosstown.biz/16';
+            } else {
+                document.getElementById('cta-title').textContent = '恭喜!您的品牌人格清晰且一致';
+                document.getElementById('cta-desc').textContent = '建議學習《六定天下-品牌建築學》,將品牌人格應用於完整傳播系統。';
+                document.getElementById('cta-primary-text').textContent = '報名品牌建築學課程';
+                ctaLink = 'https://www.bosstown.biz/17';
+            }
+            
+            // Set button click event
+            const primaryBtn = document.getElementById('cta-primary-btn');
+            primaryBtn.onclick = () => window.open(ctaLink, '_blank');
+        }
+
+        function resetTest() {
+            // Reset answers
+            Object.keys(answers).forEach(key => delete answers[key]);
+            
+            // Reset UI
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // Reset to first part
+            currentPart = 1;
+            document.querySelectorAll('.question-page').forEach((page, index) => {
+                page.style.display = index === 0 ? 'block' : 'none';
+            });
+            
+            // Hide result page
+            document.getElementById('result-page').style.display = 'none';
+            document.getElementById('question-pages').style.display = 'block';
+            document.querySelector('.progress-bar').style.display = 'block';
+            
+            // Reset progress
+            updateProgress();
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        // Initialize
+        updateProgress();
+    </script>
+</body>
+</html>

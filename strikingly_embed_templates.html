@@ -1,0 +1,197 @@
+<!-- 
+  Strikingly 平台嵌入代碼模板
+  使用方法: 將以下代碼複製到 Strikingly 的 HTML 區塊中
+  記得替換 [GITHUB_USERNAME] 為您的 GitHub 用戶名
+-->
+
+<!-- ============================================ -->
+<!-- 測試 1: 品牌戰略健康診斷 -->
+<!-- 部署位置: bosstown.biz/1-1 -->
+<!-- ============================================ -->
+
+<div style="width: 100%; margin: 0; padding: 0;">
+  <iframe 
+    src="https://[GITHUB_USERNAME].github.io/paip-brand-tests/brand_strategy_assessment_final.html"
+    width="100%"
+    style="border: none; min-height: 3500px; display: block;"
+    scrolling="auto"
+    frameborder="0"
+    allowfullscreen>
+  </iframe>
+</div>
+
+
+<!-- ============================================ -->
+<!-- 測試 2: 創辦人 IP 成熟度診斷 -->
+<!-- 建議部署位置: bosstown.biz/founder-ip -->
+<!-- ============================================ -->
+
+<div style="width: 100%; margin: 0; padding: 0;">
+  <iframe 
+    src="https://[GITHUB_USERNAME].github.io/paip-brand-tests/founder_ip_assessment.html"
+    width="100%"
+    style="border: none; min-height: 3200px; display: block;"
+    scrolling="auto"
+    frameborder="0"
+    allowfullscreen>
+  </iframe>
+</div>
+
+
+<!-- ============================================ -->
+<!-- 測試 3: 品牌命名診斷 -->
+<!-- 部署位置: bosstown.biz/30 -->
+<!-- ============================================ -->
+
+<div style="width: 100%; margin: 0; padding: 0;">
+  <iframe 
+    src="https://[GITHUB_USERNAME].github.io/paip-brand-tests/brand_naming_assessment.html"
+    width="100%"
+    style="border: none; min-height: 3000px; display: block;"
+    scrolling="auto"
+    frameborder="0"
+    allowfullscreen>
+  </iframe>
+</div>
+
+
+<!-- ============================================ -->
+<!-- 測試 4: 短視頻帳號策劃診斷 -->
+<!-- 建議部署位置: bosstown.biz/short-video -->
+<!-- ============================================ -->
+
+<div style="width: 100%; margin: 0; padding: 0;">
+  <iframe 
+    src="https://[GITHUB_USERNAME].github.io/paip-brand-tests/short_video_account_planning_assessment.html"
+    width="100%"
+    style="border: none; min-height: 3200px; display: block;"
+    scrolling="auto"
+    frameborder="0"
+    allowfullscreen>
+  </iframe>
+</div>
+
+
+<!-- ============================================ -->
+<!-- 測試 5: 品牌故事工坊診斷 -->
+<!-- 建議部署位置: bosstown.biz/brand-story -->
+<!-- ============================================ -->
+
+<div style="width: 100%; margin: 0; padding: 0;">
+  <iframe 
+    src="https://[GITHUB_USERNAME].github.io/paip-brand-tests/brand_story_workshop_assessment.html"
+    width="100%"
+    style="border: none; min-height: 3200px; display: block;"
+    scrolling="auto"
+    frameborder="0"
+    allowfullscreen>
+  </iframe>
+</div>
+
+
+<!-- ============================================ -->
+<!-- 測試 6: 爆款標題武器庫診斷 -->
+<!-- 建議部署位置: bosstown.biz/viral-title -->
+<!-- ============================================ -->
+
+<div style="width: 100%; margin: 0; padding: 0;">
+  <iframe 
+    src="https://[GITHUB_USERNAME].github.io/paip-brand-tests/viral_title_arsenal_assessment.html"
+    width="100%"
+    style="border: none; min-height: 3000px; display: block;"
+    scrolling="auto"
+    frameborder="0"
+    allowfullscreen>
+  </iframe>
+</div>
+
+
+<!-- ============================================ -->
+<!-- 測試 7: 品牌人格分析 -->
+<!-- 部署位置: bosstown.biz/33 -->
+<!-- ============================================ -->
+
+<div style="width: 100%; margin: 0; padding: 0;">
+  <iframe 
+    src="https://[GITHUB_USERNAME].github.io/paip-brand-tests/brand_personality_analysis.html"
+    width="100%"
+    style="border: none; min-height: 3000px; display: block;"
+    scrolling="auto"
+    frameborder="0"
+    allowfullscreen>
+  </iframe>
+</div>
+
+
+<!-- ============================================ -->
+<!-- 進階版本: 自動調整高度的 Iframe -->
+<!-- 注意: 需要測試工具和 Strikingly 在同一域名下才能正常工作 -->
+<!-- ============================================ -->
+
+<div style="width: 100%; margin: 0; padding: 0;">
+  <iframe 
+    id="test-iframe"
+    src="https://[GITHUB_USERNAME].github.io/paip-brand-tests/brand_strategy_assessment_final.html"
+    width="100%"
+    style="border: none; min-height: 3500px; display: block;"
+    scrolling="auto"
+    frameborder="0"
+    allowfullscreen>
+  </iframe>
+  
+  <script>
+    // 嘗試自動調整 iframe 高度(可能因跨域限制而失效)
+    window.addEventListener('message', function(e) {
+      if (e.data && e.data.height) {
+        document.getElementById('test-iframe').style.height = e.data.height + 'px';
+      }
+    });
+  </script>
+</div>
+
+
+<!-- ============================================ -->
+<!-- 使用說明 -->
+<!-- ============================================ -->
+
+<!--
+1. 替換 [GITHUB_USERNAME]
+   - 將所有的 [GITHUB_USERNAME] 替換為您的 GitHub 用戶名
+   - 例如: https://johndoe.github.io/paip-brand-tests/...
+
+2. 在 Strikingly 中部署
+   - 登入 Strikingly 後台
+   - 編輯對應的頁面
+   - 刪除現有的 HTML 區塊內容
+   - 複製貼上對應的嵌入代碼
+   - 保存並發布
+
+3. 調整 iframe 高度
+   - 如果內容被截斷,增加 min-height 的值
+   - 如果有太多空白,減少 min-height 的值
+   - 建議先使用較大的值,確保內容完整顯示
+
+4. 測試驗證
+   - 在前端訪問頁面
+   - 完成整個測試流程
+   - 確認 CTA 按鈕可以正常跳轉
+   - 在手機端測試響應式效果
+
+5. 優化建議
+   - 考慮在 iframe 上方添加簡短的說明文字
+   - 可以添加 loading 動畫提升用戶體驗
+   - 監控頁面載入速度,必要時優化資源
+
+6. 常見問題
+   Q: Iframe 顯示空白?
+   A: 檢查 GitHub Pages 是否已啟用,URL 是否正確
+
+   Q: 內容被截斷?
+   A: 增加 min-height 的值
+
+   Q: 載入速度慢?
+   A: 考慮使用 CDN 或優化 HTML 文件大小
+
+   Q: 手機端顯示異常?
+   A: 確保測試工具本身有響應式設計
+-->

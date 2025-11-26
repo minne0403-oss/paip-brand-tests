@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>短視頻帳號策劃診斷 - PAIP 品牌分析引擎</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 50%, #a5b4fc 100%);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #3730a3;
+            font-size: 36px;
+            margin-bottom: 15px;
+            font-weight: 900;
+        }
+
+        .header .subtitle {
+            color: #4338ca;
+            font-size: 17px;
+            margin-bottom: 25px;
+            line-height: 1.8;
+        }
+
+        .header .stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #4338ca;
+            margin-top: 5px;
+        }
+
+        /* Card */
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 35px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e0e7ff;
+        }
+
+        .section-icon {
+            font-size: 36px;
+        }
+
+        .section-title {
+            flex: 1;
+        }
+
+        .section-title h2 {
+            color: #3730a3;
+            font-size: 24px;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .section-title p {
+            color: #4338ca;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* Question */
+        .question {
+            margin-bottom: 30px;
+        }
+
+        .question-text {
+            font-size: 17px;
+            color: #1e293b;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .question-hint {
+            font-size: 13px;
+            color: #4338ca;
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            background: #e0e7ff;
+            border-left: 3px solid #6366f1;
+            border-radius: 6px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option {
+            padding: 15px 20px;
+            border: 2px solid #e0e7ff;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: white;
+            font-size: 15px;
+            color: #475569;
+        }
+
+        .option:hover {
+            border-color: #6366f1;
+            background: #e0e7ff;
+        }
+
+        .option.selected {
+            border-color: #6366f1;
+            background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+            color: #3730a3;
+            font-weight: 500;
+        }
+
+        /* Button */
+        .button-group {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e7ff;
+        }
+
+        .btn {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Noto Sans TC', sans-serif;
+        }
+
+        .btn-secondary {
+            background: #e0e7ff;
+            color: #4338ca;
+        }
+
+        .btn-secondary:hover {
+            background: #c7d2fe;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Progress */
+        .progress-bar {
+            height: 8px;
+            background: #e0e7ff;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #6366f1 0%, #4f46e5 100%);
+            transition: width 0.3s ease;
+        }
+
+        /* Result Page */
+        .result-page {
+            display: none;
+        }
+
+        .score-banner {
+            background: linear-gradient(135deg, #3730a3 0%, #4f46e5 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .score-value {
+            font-size: 72px;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .score-label {
+            font-size: 20px;
+            opacity: 0.9;
+            margin-bottom: 15px;
+        }
+
+        .score-level {
+            display: inline-block;
+            padding: 8px 24px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .insight-section {
+            margin-bottom: 30px;
+        }
+
+        .insight-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 20px;
+            font-weight: 700;
+            color: #3730a3;
+            margin-bottom: 20px;
+        }
+
+        .insight-icon {
+            font-size: 28px;
+        }
+
+        .radar-container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .issue-card {
+            background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+            border-left: 4px solid #ef4444;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .issue-card.warning {
+            background: linear-gradient(135deg, #fef9e8 0%, #fef3c7 100%);
+            border-left-color: #f59e0b;
+        }
+
+        .issue-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .issue-impact {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        .issue-solution {
+            font-size: 13px;
+            color: #475569;
+            padding: 10px 15px;
+            background: white;
+            border-radius: 8px;
+            line-height: 1.5;
+        }
+
+        .framework-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .framework-card {
+            background: #e0e7ff;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #c7d2fe;
+            transition: all 0.2s ease;
+        }
+
+        .framework-card:hover {
+            border-color: #6366f1;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.2);
+        }
+
+        .framework-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #3730a3;
+            margin-bottom: 10px;
+        }
+
+        .framework-desc {
+            font-size: 13px;
+            color: #4338ca;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .framework-tools {
+            font-size: 12px;
+            color: #4338ca;
+            padding: 8px 12px;
+            background: white;
+            border-radius: 6px;
+        }
+
+        .case-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .case-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #e0e7ff;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        .case-card:hover {
+            border-color: #6366f1;
+            transform: translateY(-3px);
+        }
+
+        .case-account {
+            font-size: 18px;
+            font-weight: 700;
+            color: #3730a3;
+            margin-bottom: 8px;
+        }
+
+        .case-category {
+            font-size: 12px;
+            color: #4338ca;
+            margin-bottom: 10px;
+        }
+
+        .case-strategy {
+            font-size: 13px;
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        .cta-section {
+            background: linear-gradient(135deg, #3730a3 0%, #4f46e5 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .cta-title {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .cta-desc {
+            font-size: 16px;
+            margin-bottom: 25px;
+            opacity: 0.9;
+            line-height: 1.7;
+        }
+
+        .btn-cta {
+            padding: 14px 35px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Noto Sans TC', sans-serif;
+            background: white;
+            color: #3730a3;
+            margin: 0 8px;
+        }
+
+        .btn-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 255, 255, 0.3);
+        }
+
+        .resource-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .resource-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .resource-card:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .resource-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .resource-title {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .resource-desc {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .framework-grid {
+                grid-template-columns: 1fr;
+            }
+            .case-grid {
+                grid-template-columns: 1fr;
+            }
+            .resource-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🎬 短視頻帳號策劃診斷</h1>
+            <p class="subtitle">
+                系統化評估短視頻帳號策劃完整性 | 診斷定位、內容、人設、視覺、運營五大維度<br>
+                獲得專業策劃框架與成功案例 | 打造高轉化的短視頻帳號
+            </p>
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-value">5</div>
+                    <div class="stat-label">診斷維度</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">15</div>
+                    <div class="stat-label">專業問題</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">3分鐘</div>
+                    <div class="stat-label">完成測試</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+
+        <!-- Question Pages -->
+        <div id="question-pages">
+            <!-- Part 1: 帳號定位清晰度 -->
+            <div class="card question-page" data-part="1">
+                <div class="section-header">
+                    <div class="section-icon">🎯</div>
+                    <div class="section-title">
+                        <h2>維度一:帳號定位清晰度</h2>
+                        <p>評估目標受眾、價值主張與差異化定位</p>
+                    </div>
+                </div>
+
+                <div class="question" data-question="1">
+                    <div class="question-text">1. 您的短視頻帳號是否有明確的目標受眾?</div>
+                    <div class="question-hint">💡 精準的目標受眾是帳號成功的基礎。「所有人都是你的客戶」等於「沒有客戶」。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 非常明確,有清晰的用戶畫像(年齡/職業/痛點)</div>
+                        <div class="option" data-value="7">B. 有大致方向,但不夠精準</div>
+                        <div class="option" data-value="3">C. 比較模糊,想吸引所有人</div>
+                        <div class="option" data-value="0">D. 完全沒有想過</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="2">
+                    <div class="question-text">2. 您的帳號能否用一句話說清楚「為誰提供什麼價值」?</div>
+                    <div class="question-hint">💡 價值主張是吸引粉絲的核心。例如:「為創業者提供品牌戰略乾貨」。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 能清楚表達,且有差異化</div>
+                        <div class="option" data-value="7">B. 能表達,但不夠差異化</div>
+                        <div class="option" data-value="3">C. 表達不清,需要很多解釋</div>
+                        <div class="option" data-value="0">D. 沒有想過這個問題</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="3">
+                    <div class="question-text">3. 您的帳號與同領域競爭對手相比,有什麼獨特優勢?</div>
+                    <div class="question-hint">💡 差異化是突圍的關鍵。找到你的「唯一性」,而不是「更好」。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 有明顯的差異化優勢</div>
+                        <div class="option" data-value="7">B. 有一些不同,但不夠突出</div>
+                        <div class="option" data-value="3">C. 與競爭對手很相似</div>
+                        <div class="option" data-value="0">D. 不了解競爭對手</div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="prevPart()" style="visibility: hidden;">上一步</button>
+                    <button class="btn btn-primary" onclick="nextPart()">下一步</button>
+                </div>
+            </div>
+
+            <!-- Part 2: 內容策略完整性 -->
+            <div class="card question-page" data-part="2" style="display: none;">
+                <div class="section-header">
+                    <div class="section-icon">📝</div>
+                    <div class="section-title">
+                        <h2>維度二:內容策略完整性</h2>
+                        <p>評估內容矩陣、選題規劃與鉤子設計</p>
+                    </div>
+                </div>
+
+                <div class="question" data-question="4">
+                    <div class="question-text">4. 您是否有系統化的內容主題矩陣?</div>
+                    <div class="question-hint">💡 內容矩陣確保內容多樣性與持續性。建議:專業知識 40% + 案例分析 30% + 觀點輸出 20% + 互動內容 10%。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 有完整的內容矩陣(專業知識/案例/觀點/互動等)</div>
+                        <div class="option" data-value="7">B. 有幾個固定主題,但不夠系統</div>
+                        <div class="option" data-value="3">C. 想到什麼拍什麼,比較隨機</div>
+                        <div class="option" data-value="0">D. 不知道該拍什麼內容</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="5">
+                    <div class="question-text">5. 您的內容選題是否有明確的邏輯與規劃?</div>
+                    <div class="question-hint">💡 選題規劃能確保內容質量與發布穩定性。建議建立 50+ 選題庫。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 有選題庫,提前規劃 1-2 週</div>
+                        <div class="option" data-value="7">B. 有大致計畫,但不夠提前</div>
+                        <div class="option" data-value="3">C. 臨時想選題,經常斷更</div>
+                        <div class="option" data-value="0">D. 完全沒有規劃</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="6">
+                    <div class="question-text">6. 您的內容是否有明確的鉤子(Hook)設計?</div>
+                    <div class="question-hint">💡 前 3 秒決定用戶是否繼續觀看。鉤子包括:痛點/好奇/衝突/數據等。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 每條內容都有精心設計的開頭鉤子</div>
+                        <div class="option" data-value="7">B. 有時會設計,但不夠系統</div>
+                        <div class="option" data-value="3">C. 很少設計鉤子</div>
+                        <div class="option" data-value="0">D. 不知道什麼是鉤子</div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="prevPart()">上一步</button>
+                    <button class="btn btn-primary" onclick="nextPart()">下一步</button>
+                </div>
+            </div>
+
+            <!-- Part 3: 人設打造完整性 -->
+            <div class="card question-page" data-part="3" style="display: none;">
+                <div class="section-header">
+                    <div class="section-icon">👤</div>
+                    <div class="section-title">
+                        <h2>維度三:人設打造完整性</h2>
+                        <p>評估人設定位、表達風格與受眾共鳴</p>
+                    </div>
+                </div>
+
+                <div class="question" data-question="7">
+                    <div class="question-text">7. 您的帳號是否有清晰的人設定位?</div>
+                    <div class="question-hint">💡 人設是用戶記住你的關鍵。例如:「品牌戰略實戰派」、「短影音增長專家」。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 有明確的人設標籤與記憶點</div>
+                        <div class="option" data-value="7">B. 有人設,但不夠鮮明</div>
+                        <div class="option" data-value="3">C. 人設模糊,沒有記憶點</div>
+                        <div class="option" data-value="0">D. 沒有人設概念</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="8">
+                    <div class="question-text">8. 您的出鏡表達是否有統一的風格與特色?</div>
+                    <div class="question-hint">💡 表達風格是人設的重要組成。可以是:專業嚴謹/幽默風趣/犀利直接等。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 有獨特的表達風格與口頭禪</div>
+                        <div class="option" data-value="7">B. 有一定風格,但不夠突出</div>
+                        <div class="option" data-value="3">C. 表達比較平淡,沒有特色</div>
+                        <div class="option" data-value="0">D. 不出鏡或表達很生硬</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="9">
+                    <div class="question-text">9. 您的人設是否與目標受眾產生共鳴?</div>
+                    <div class="question-hint">💡 人設要與目標受眾的價值觀、審美、語言習慣一致。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 粉絲高度認同,經常互動</div>
+                        <div class="option" data-value="7">B. 有一定認同,但互動不多</div>
+                        <div class="option" data-value="3">C. 粉絲不太關心人設</div>
+                        <div class="option" data-value="0">D. 不清楚粉絲的反應</div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="prevPart()">上一步</button>
+                    <button class="btn btn-primary" onclick="nextPart()">下一步</button>
+                </div>
+            </div>
+
+            <!-- Part 4: 視覺呈現專業度 -->
+            <div class="card question-page" data-part="4" style="display: none;">
+                <div class="section-header">
+                    <div class="section-icon">🎨</div>
+                    <div class="section-title">
+                        <h2>維度四:視覺呈現專業度</h2>
+                        <p>評估視覺風格、封面設計與製作質量</p>
+                    </div>
+                </div>
+
+                <div class="question" data-question="10">
+                    <div class="question-text">10. 您的短視頻視覺風格是否統一?</div>
+                    <div class="question-hint">💡 視覺統一性能提升品牌識別度。建議建立視覺規範手冊。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 有統一的視覺規範(色調/字體/轉場等)</div>
+                        <div class="option" data-value="7">B. 有一定統一性,但不夠嚴格</div>
+                        <div class="option" data-value="3">C. 每條視頻風格不同</div>
+                        <div class="option" data-value="0">D. 沒有考慮過視覺統一性</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="11">
+                    <div class="question-text">11. 您的封面設計是否有統一的模板與吸引力?</div>
+                    <div class="question-hint">💡 封面是用戶點擊的第一印象。建議:人物特寫 + 文字標題 + 品牌元素。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 有統一模板,且封面吸睛</div>
+                        <div class="option" data-value="7">B. 有模板,但吸引力一般</div>
+                        <div class="option" data-value="3">C. 封面比較隨意</div>
+                        <div class="option" data-value="0">D. 不重視封面設計</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="12">
+                    <div class="question-text">12. 您的視頻拍攝與剪輯質量如何?</div>
+                    <div class="question-hint">💡 質量是專業度的體現。不需要電影級,但要清晰、穩定、節奏好。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 專業級質量,有專業團隊</div>
+                        <div class="option" data-value="7">B. 質量不錯,但還有提升空間</div>
+                        <div class="option" data-value="3">C. 質量一般,比較業餘</div>
+                        <div class="option" data-value="0">D. 質量很差,影響觀看體驗</div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="prevPart()">上一步</button>
+                    <button class="btn btn-primary" onclick="nextPart()">下一步</button>
+                </div>
+            </div>
+
+            <!-- Part 5: 運營策略系統性 -->
+            <div class="card question-page" data-part="5" style="display: none;">
+                <div class="section-header">
+                    <div class="section-icon">📊</div>
+                    <div class="section-title">
+                        <h2>維度五:運營策略系統性</h2>
+                        <p>評估發布頻率、粉絲互動與數據分析</p>
+                    </div>
+                </div>
+
+                <div class="question" data-question="13">
+                    <div class="question-text">13. 您的短視頻發布頻率是否穩定?</div>
+                    <div class="question-hint">💡 穩定的發布頻率是漲粉的基礎。平台算法偏好活躍帳號。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 每週 3 條以上,持續穩定</div>
+                        <div class="option" data-value="7">B. 每週 1-2 條,偶爾中斷</div>
+                        <div class="option" data-value="3">C. 不定期發布,經常斷更</div>
+                        <div class="option" data-value="0">D. 很少發布或剛開始</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="14">
+                    <div class="question-text">14. 您是否有系統化的粉絲互動與運營策略?</div>
+                    <div class="question-hint">💡 互動能提升粉絲粘性與轉化率。建議:每條視頻都回覆前 20 條評論。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 有完整的互動策略(評論回覆/私信引流/社群運營)</div>
+                        <div class="option" data-value="7">B. 會回覆評論,但沒有系統策略</div>
+                        <div class="option" data-value="3">C. 很少互動,基本單向輸出</div>
+                        <div class="option" data-value="0">D. 不知道如何運營粉絲</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="15">
+                    <div class="question-text">15. 您是否定期分析數據並優化內容策略?</div>
+                    <div class="question-hint">💡 數據分析能幫助你了解什麼內容受歡迎。關鍵指標:完播率/互動率/漲粉率。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 每週分析數據,根據數據優化</div>
+                        <div class="option" data-value="7">B. 偶爾看數據,但沒有系統分析</div>
+                        <div class="option" data-value="3">C. 只看播放量,不做深度分析</div>
+                        <div class="option" data-value="0">D. 從不看數據</div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="prevPart()">上一步</button>
+                    <button class="btn btn-primary" onclick="showResult()">查看診斷結果</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Page -->
+        <div id="result-page" class="result-page">
+            <div class="score-banner">
+                <div class="score-value" id="total-score">0</div>
+                <div class="score-label">帳號策劃成熟度評分</div>
+                <div class="score-level" id="score-level">--</div>
+            </div>
+
+            <div class="card">
+                <div class="insight-section">
+                    <div class="insight-title">
+                        <div class="insight-icon">📊</div>
+                        短視頻帳號五維度雷達圖
+                    </div>
+                    <div class="radar-container">
+                        <canvas id="radarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="insight-section">
+                    <div class="insight-title">
+                        <div class="insight-icon">🔍</div>
+                        診斷摘要
+                    </div>
+                    <p id="diagnosis-summary" style="font-size: 16px; color: #475569; line-height: 1.8;"></p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="insight-section">
+                    <div class="insight-title">
+                        <div class="insight-icon">🚨</div>
+                        關鍵問題診斷
+                    </div>
+                    <div id="key-issues"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="insight-section">
+                    <div class="insight-title">
+                        <div class="insight-icon">🛠️</div>
+                        短視頻帳號策劃框架
+                    </div>
+                    <p style="font-size: 14px; color: #64748b; margin-bottom: 15px; line-height: 1.6;">
+                        系統化的帳號策劃框架,幫助您從零到一打造高轉化的短視頻帳號:
+                    </p>
+                    <div class="framework-grid">
+                        <div class="framework-card">
+                            <div class="framework-title">📋 帳號定位畫布</div>
+                            <div class="framework-desc">明確目標受眾、價值主張與差異化定位,建立清晰的帳號戰略。</div>
+                            <div class="framework-tools"><strong>工具:</strong> 用戶畫像模板、價值主張公式、競爭分析表</div>
+                        </div>
+                        <div class="framework-card">
+                            <div class="framework-title">📝 內容矩陣模板</div>
+                            <div class="framework-desc">設計多樣化的內容主題,確保內容持續性與吸引力。</div>
+                            <div class="framework-tools"><strong>工具:</strong> 內容矩陣表、選題庫模板、鉤子設計公式</div>
+                        </div>
+                        <div class="framework-card">
+                            <div class="framework-title">👤 人設設計工具</div>
+                            <div class="framework-desc">打造鮮明的人設標籤,建立用戶記憶點與信任感。</div>
+                            <div class="framework-tools"><strong>工具:</strong> 人設標籤表、表達風格指南、口頭禪設計</div>
+                        </div>
+                        <div class="framework-card">
+                            <div class="framework-title">🎨 視覺規範手冊</div>
+                            <div class="framework-desc">建立統一的視覺風格,提升品牌識別度與專業度。</div>
+                            <div class="framework-tools"><strong>工具:</strong> 色彩規範、字體規範、封面模板、轉場規範</div>
+                        </div>
+                        <div class="framework-card">
+                            <div class="framework-title">📊 運營 SOP 流程</div>
+                            <div class="framework-desc">標準化的運營流程,確保內容質量與發布穩定性。</div>
+                            <div class="framework-tools"><strong>工具:</strong> 發布排程表、互動 SOP、數據分析表</div>
+                        </div>
+                        <div class="framework-card">
+                            <div class="framework-title">🎯 轉化路徑設計</div>
+                            <div class="framework-desc">設計從內容到轉化的完整路徑,提升商業變現能力。</div>
+                            <div class="framework-tools"><strong>工具:</strong> 引流腳本、私信話術、轉化漏斗設計</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="insight-section">
+                    <div class="insight-title">
+                        <div class="insight-icon">🏆</div>
+                        成功案例拆解
+                    </div>
+                    <p style="font-size: 14px; color: #64748b; margin-bottom: 15px; line-height: 1.6;">
+                        學習不同行業的成功帳號策劃,了解他們的策劃邏輯與執行細節:
+                    </p>
+                    <div class="case-grid">
+                        <div class="case-card">
+                            <div class="case-account">劉潤</div>
+                            <div class="case-category">商業知識博主</div>
+                            <div class="case-strategy">定位:為企業家提供商業洞察。內容:商業案例拆解 + 管理方法論。人設:商業顧問專家。</div>
+                        </div>
+                        <div class="case-card">
+                            <div class="case-account">秋葉 PPT</div>
+                            <div class="case-category">職場技能培訓</div>
+                            <div class="case-strategy">定位:為職場人提供 PPT 技能。內容:技巧教學 + 模板分享。人設:PPT 實戰派老師。</div>
+                        </div>
+                        <div class="case-card">
+                            <div class="case-account">老闆娘說</div>
+                            <div class="case-category">創業經驗分享</div>
+                            <div class="case-strategy">定位:為創業者分享實戰經驗。內容:創業故事 + 避坑指南。人設:接地氣的創業老闆娘。</div>
+                        </div>
+                        <div class="case-card">
+                            <div class="case-account">半佛仙人</div>
+                            <div class="case-category">財經科普</div>
+                            <div class="case-strategy">定位:為年輕人科普財經知識。內容:熱點事件分析 + 幽默解讀。人設:犀利幽默的財經 UP 主。</div>
+                        </div>
+                        <div class="case-card">
+                            <div class="case-account">李永樂老師</div>
+                            <div class="case-category">科普教育</div>
+                            <div class="case-strategy">定位:為大眾科普科學知識。內容:知識講解 + 白板演示。人設:嚴謹專業的科普老師。</div>
+                        </div>
+                        <div class="case-card">
+                            <div class="case-account">正善牛肉哥</div>
+                            <div class="case-category">品牌創辦人 IP</div>
+                            <div class="case-strategy">定位:為消費者展示產品品質。內容:產品展示 + 創業故事。人設:真誠樸實的創辦人。</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="cta-section">
+                    <h3 class="cta-title" id="cta-title">下一步:系統提升短視頻帳號能力</h3>
+                    <p class="cta-desc" id="cta-desc">
+                        根據您的診斷結果,我們為您推薦專業的短視頻帳號策劃解決方案
+                    </p>
+                    <button class="btn-cta" id="cta-primary-btn">
+                        <span id="cta-primary-text">預約帳號策劃諮詢</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="insight-section">
+                    <div class="insight-title">
+                        <div class="insight-icon">🎁</div>
+                        免費資源推薦
+                    </div>
+                    <div class="resource-grid">
+                        <div class="resource-card" onclick="window.open('https://www.bosstown.biz/38', '_blank')">
+                            <div class="resource-icon">📋</div>
+                            <div class="resource-title">品牌戰略自檢清單</div>
+                            <div class="resource-desc">50 個關鍵問題全面診斷</div>
+                        </div>
+                        <div class="resource-card" onclick="window.open('https://www.bosstown.biz/39', '_blank')">
+                            <div class="resource-icon">📚</div>
+                            <div class="resource-title">品牌定位案例庫</div>
+                            <div class="resource-desc">20+ 成功案例深度解析</div>
+                        </div>
+                        <div class="resource-card" onclick="window.open('https://www.bosstown.biz/40', '_blank')">
+                            <div class="resource-icon">🎓</div>
+                            <div class="resource-title">品牌戰略公開課</div>
+                            <div class="resource-desc">60 分鐘精華課程免費看</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="button-group" style="justify-content: center; border-top: none; margin-top: 30px;">
+                <button class="btn btn-primary" onclick="resetTest()">重新測試</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPart = 1;
+        const totalParts = 5;
+        const answers = {};
+
+        // Option selection
+        document.querySelectorAll('.option').forEach(option => {
+            option.addEventListener('click', function() {
+                const question = this.closest('.question');
+                const questionNum = question.dataset.question;
+                
+                // Remove selected class from siblings
+                question.querySelectorAll('.option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                
+                // Add selected class
+                this.classList.add('selected');
+                
+                // Store answer
+                answers[questionNum] = parseInt(this.dataset.value);
+            });
+        });
+
+        function nextPart() {
+            // Check if all questions in current part are answered
+            const currentPage = document.querySelector(`.question-page[data-part="${currentPart}"]`);
+            const questions = currentPage.querySelectorAll('.question');
+            let allAnswered = true;
+            
+            questions.forEach(q => {
+                const questionNum = q.dataset.question;
+                if (!answers[questionNum] && answers[questionNum] !== 0) {
+                    allAnswered = false;
+                }
+            });
+            
+            if (!allAnswered) {
+                alert('請回答所有問題後再繼續');
+                return;
+            }
+            
+            // Hide current part
+            currentPage.style.display = 'none';
+            
+            // Show next part
+            currentPart++;
+            const nextPage = document.querySelector(`.question-page[data-part="${currentPart}"]`);
+            nextPage.style.display = 'block';
+            
+            // Update progress
+            updateProgress();
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        function prevPart() {
+            // Hide current part
+            const currentPage = document.querySelector(`.question-page[data-part="${currentPart}"]`);
+            currentPage.style.display = 'none';
+            
+            // Show previous part
+            currentPart--;
+            const prevPage = document.querySelector(`.question-page[data-part="${currentPart}"]`);
+            prevPage.style.display = 'block';
+            
+            // Update progress
+            updateProgress();
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        function updateProgress() {
+            const progress = (currentPart / totalParts) * 100;
+            document.getElementById('progress-fill').style.width = progress + '%';
+        }
+
+        function showResult() {
+            // Check if all questions are answered
+            const lastPage = document.querySelector(`.question-page[data-part="${currentPart}"]`);
+            const questions = lastPage.querySelectorAll('.question');
+            let allAnswered = true;
+            
+            questions.forEach(q => {
+                const questionNum = q.dataset.question;
+                if (!answers[questionNum] && answers[questionNum] !== 0) {
+                    allAnswered = false;
+                }
+            });
+            
+            if (!allAnswered) {
+                alert('請回答所有問題後再查看結果');
+                return;
+            }
+            
+            // Calculate result
+            const result = calculateResult();
+            
+            // Hide question pages
+            document.getElementById('question-pages').style.display = 'none';
+            document.querySelector('.progress-bar').style.display = 'none';
+            
+            // Show result page
+            document.getElementById('result-page').style.display = 'block';
+            
+            // Display results
+            displayResults(result);
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        function calculateResult() {
+            // Calculate dimension scores
+            const dimensions = {
+                positioning: (answers['1'] || 0) + (answers['2'] || 0) + (answers['3'] || 0), // 帳號定位
+                content: (answers['4'] || 0) + (answers['5'] || 0) + (answers['6'] || 0), // 內容策略
+                persona: (answers['7'] || 0) + (answers['8'] || 0) + (answers['9'] || 0), // 人設打造
+                visual: (answers['10'] || 0) + (answers['11'] || 0) + (answers['12'] || 0), // 視覺呈現
+                operation: (answers['13'] || 0) + (answers['14'] || 0) + (answers['15'] || 0) // 運營策略
+            };
+            
+            // Calculate total score
+            const totalScore = Object.values(dimensions).reduce((a, b) => a + b, 0);
+            
+            // Determine level
+            let level, levelDesc, levelColor;
+            if (totalScore >= 120) {
+                level = '專業級';
+                levelDesc = '策劃完整,執行到位';
+                levelColor = '#10b981';
+            } else if (totalScore >= 90) {
+                level = '進階級';
+                levelDesc = '策劃基本完整,需優化執行';
+                levelColor = '#3b82f6';
+            } else if (totalScore >= 60) {
+                level = '成長級';
+                levelDesc = '策劃不夠系統,需專業指導';
+                levelColor = '#f59e0b';
+            } else {
+                level = '起步級';
+                levelDesc = '缺乏系統策劃,建議從零開始';
+                levelColor = '#ef4444';
+            }
+            
+            return {
+                totalScore,
+                level,
+                levelDesc,
+                levelColor,
+                dimensions
+            };
+        }
+
+        function displayResults(result) {
+            // Display total score
+            document.getElementById('total-score').textContent = result.totalScore;
+            document.getElementById('score-level').textContent = result.level + ' - ' + result.levelDesc;
+            
+            // Display diagnosis summary
+            let summary = '';
+            if (result.totalScore >= 120) {
+                summary = '恭喜!您的短視頻帳號策劃已達專業水平,定位清晰、內容系統、人設鮮明、視覺專業、運營規範。建議持續優化執行細節,並考慮多平台矩陣佈局,擴大影響力與商業價值。';
+            } else if (result.totalScore >= 90) {
+                summary = '您的短視頻帳號策劃基本完整,已具備系統化思維。但在執行層面仍有優化空間,建議針對薄弱環節進行專項提升,例如:優化內容鉤子設計、強化人設記憶點、提升視覺統一性等。';
+            } else if (result.totalScore >= 60) {
+                summary = '您的短視頻帳號策劃不夠系統,存在明顯短板。建議尋求專業指導,學習系統化的帳號策劃方法論,從定位、內容、人設、視覺、運營五個維度全面提升。';
+            } else {
+                summary = '警告:您的短視頻帳號缺乏系統化策劃,這可能導致內容效果不佳、漲粉困難、轉化率低。強烈建議從零開始,系統學習短視頻帳號策劃方法論,或尋求一對一顧問服務。';
+            }
+            document.getElementById('diagnosis-summary').textContent = summary;
+            
+            // Display radar chart
+            displayRadarChart(result.dimensions);
+            
+            // Display key issues
+            displayKeyIssues(result.dimensions);
+            
+            // Update CTA
+            updateCTA(result);
+        }
+
+        function displayRadarChart(dimensions) {
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['帳號定位清晰度', '內容策略完整性', '人設打造完整性', '視覺呈現專業度', '運營策略系統性'],
+                    datasets: [{
+                        label: '您的分數',
+                        data: [
+                            dimensions.positioning,
+                            dimensions.content,
+                            dimensions.persona,
+                            dimensions.visual,
+                            dimensions.operation
+                        ],
+                        backgroundColor: 'rgba(99, 102, 241, 0.2)',
+                        borderColor: 'rgba(99, 102, 241, 1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(99, 102, 241, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(99, 102, 241, 1)'
+                    }]
+                },
+                options: {
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 30,
+                            ticks: {
+                                stepSize: 10
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        function displayKeyIssues(dimensions) {
+            const issuesContainer = document.getElementById('key-issues');
+            issuesContainer.innerHTML = '';
+            
+            const issues = [];
+            
+            // Check each dimension
+            if (dimensions.positioning < 20) {
+                issues.push({
+                    type: 'critical',
+                    title: '帳號定位不清晰',
+                    impact: '目標受眾模糊、價值主張不明確、缺乏差異化,導致內容方向不清、粉絲不精準、轉化率低。',
+                    solution: '建議:明確目標受眾(年齡/職業/痛點),提煉價值主張(為誰提供什麼價值),找到差異化優勢(唯一性而非更好)。'
+                });
+            }
+            
+            if (dimensions.content < 20) {
+                issues.push({
+                    type: 'warning',
+                    title: '內容策略缺失',
+                    impact: '沒有內容矩陣、選題隨機、缺乏鉤子設計,導致內容質量不穩定、用戶留存率低、漲粉困難。',
+                    solution: '建議:建立內容矩陣(專業知識 40% + 案例 30% + 觀點 20% + 互動 10%),建立選題庫(50+ 選題),設計開頭鉤子(痛點/好奇/衝突)。'
+                });
+            }
+            
+            if (dimensions.persona < 20) {
+                issues.push({
+                    type: 'warning',
+                    title: '人設不鮮明',
+                    impact: '缺乏人設標籤、表達平淡、難以建立記憶點,導致用戶記不住你、信任度低、粉絲粘性差。',
+                    solution: '建議:設計人設標籤(例如:品牌戰略實戰派),建立表達風格(專業嚴謹/幽默風趣/犀利直接),設計口頭禪與記憶點。'
+                });
+            }
+            
+            if (dimensions.visual < 20) {
+                issues.push({
+                    type: 'critical',
+                    title: '視覺不專業',
+                    impact: '視覺風格不統一、封面隨意、製作質量差,影響品牌識別度與專業形象,降低用戶點擊率。',
+                    solution: '建議:建立視覺規範(色調/字體/轉場),設計統一封面模板(人物特寫 + 文字標題 + 品牌元素),提升拍攝剪輯質量。'
+                });
+            }
+            
+            if (dimensions.operation < 20) {
+                issues.push({
+                    type: 'warning',
+                    title: '運營不系統',
+                    impact: '發布不穩定、缺乏互動、不分析數據,導致平台推薦減少、粉絲流失、無法優化內容策略。',
+                    solution: '建議:穩定發布頻率(每週 3+ 條),建立互動 SOP(回覆前 20 條評論),定期分析數據(完播率/互動率/漲粉率)。'
+                });
+            }
+            
+            // Display issues
+            issues.forEach(issue => {
+                const issueCard = document.createElement('div');
+                issueCard.className = issue.type === 'critical' ? 'issue-card' : 'issue-card warning';
+                issueCard.innerHTML = `
+                    <div class="issue-title">${issue.type === 'critical' ? '🚨' : '⚠️'} ${issue.title}</div>
+                    <div class="issue-impact"><strong>商業影響:</strong> ${issue.impact}</div>
+                    <div class="issue-solution">${issue.solution}</div>
+                `;
+                issuesContainer.appendChild(issueCard);
+            });
+            
+            if (issues.length === 0) {
+                issuesContainer.innerHTML = '<p style="color: #10b981; font-size: 16px;">✅ 恭喜!您的短視頻帳號策劃各維度表現優秀,已達專業水平。</p>';
+            }
+        }
+
+        function updateCTA(result) {
+            let ctaLink;
+            if (result.totalScore < 60) {
+                document.getElementById('cta-title').textContent = '⚠️ 您的帳號缺乏系統策劃,建議從零開始';
+                document.getElementById('cta-desc').textContent = '建議學習《短影音的底層邏輯》課程,掌握帳號策劃的完整方法論。';
+                document.getElementById('cta-primary-text').textContent = '報名短影音邏輯課程';
+                ctaLink = 'https://www.bosstown.biz/6';
+            } else if (result.totalScore < 90) {
+                document.getElementById('cta-title').textContent = '您的帳號策劃不夠系統,需專業指導';
+                document.getElementById('cta-desc').textContent = '建議參加《樂高短影音工作坊》,透過實作練習掌握帳號策劃框架。';
+                document.getElementById('cta-primary-text').textContent = '報名樂高短影音工作坊';
+                ctaLink = 'https://www.bosstown.biz/23';
+            } else if (result.totalScore < 120) {
+                document.getElementById('cta-title').textContent = '您的帳號策劃基本完整,需優化執行';
+                document.getElementById('cta-desc').textContent = '建議學習《定位故事》課程,提升內容策略與故事化表達能力。';
+                document.getElementById('cta-primary-text').textContent = '報名定位故事課程';
+                ctaLink = 'https://www.bosstown.biz/16';
+            } else {
+                document.getElementById('cta-title').textContent = '恭喜!您的帳號策劃已達專業水平';
+                document.getElementById('cta-desc').textContent = '建議參加 PAIP戰略大師課程,學習如何打造完整的短影音矩陣生態。';
+                document.getElementById('cta-primary-text').textContent = '了解 PAIP戰略大師';
+                ctaLink = 'https://www.bosstown.biz/paip';
+            }
+            
+            // Set button click event
+            const primaryBtn = document.getElementById('cta-primary-btn');
+            primaryBtn.onclick = () => window.open(ctaLink, '_blank');
+        }
+
+        function resetTest() {
+            // Reset answers
+            Object.keys(answers).forEach(key => delete answers[key]);
+            
+            // Reset UI
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // Reset to first part
+            currentPart = 1;
+            document.querySelectorAll('.question-page').forEach((page, index) => {
+                page.style.display = index === 0 ? 'block' : 'none';
+            });
+            
+            // Hide result page
+            document.getElementById('result-page').style.display = 'none';
+            document.getElementById('question-pages').style.display = 'block';
+            document.querySelector('.progress-bar').style.display = 'block';
+            
+            // Reset progress
+            updateProgress();
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        // Initialize
+        updateProgress();
+    </script>
+</body>
+</html>

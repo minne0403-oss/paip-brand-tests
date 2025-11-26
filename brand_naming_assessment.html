@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>品牌命名健康度診斷 - PAIP 品牌分析引擎</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 50%, #fbbf24 100%);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #92400e;
+            font-size: 36px;
+            margin-bottom: 15px;
+            font-weight: 900;
+        }
+
+        .header .subtitle {
+            color: #78350f;
+            font-size: 17px;
+            margin-bottom: 25px;
+            line-height: 1.8;
+        }
+
+        .header .stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #78350f;
+            margin-top: 5px;
+        }
+
+        /* Card */
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 35px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #fef3c7;
+        }
+
+        .section-icon {
+            font-size: 36px;
+        }
+
+        .section-title {
+            flex: 1;
+        }
+
+        .section-title h2 {
+            color: #92400e;
+            font-size: 24px;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .section-title p {
+            color: #78350f;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* Question */
+        .question {
+            margin-bottom: 30px;
+        }
+
+        .question-text {
+            font-size: 17px;
+            color: #1e293b;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .question-hint {
+            font-size: 13px;
+            color: #78350f;
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            background: #fef3c7;
+            border-left: 3px solid #f59e0b;
+            border-radius: 6px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option {
+            padding: 15px 20px;
+            border: 2px solid #fef3c7;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: white;
+            font-size: 15px;
+            color: #475569;
+        }
+
+        .option:hover {
+            border-color: #f59e0b;
+            background: #fef3c7;
+        }
+
+        .option.selected {
+            border-color: #f59e0b;
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            color: #92400e;
+            font-weight: 500;
+        }
+
+        /* Button */
+        .button-group {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding-top: 20px;
+            border-top: 2px solid #fef3c7;
+        }
+
+        .btn {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Noto Sans TC', sans-serif;
+        }
+
+        .btn-secondary {
+            background: #fef3c7;
+            color: #78350f;
+        }
+
+        .btn-secondary:hover {
+            background: #fde68a;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Progress */
+        .progress-bar {
+            height: 8px;
+            background: #fef3c7;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%);
+            transition: width 0.3s ease;
+        }
+
+        /* Result Page */
+        .result-page {
+            display: none;
+        }
+
+        .score-banner {
+            background: linear-gradient(135deg, #92400e 0%, #d97706 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .score-value {
+            font-size: 72px;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .score-label {
+            font-size: 20px;
+            opacity: 0.9;
+            margin-bottom: 15px;
+        }
+
+        .score-level {
+            display: inline-block;
+            padding: 8px 24px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .insight-section {
+            margin-bottom: 30px;
+        }
+
+        .insight-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 20px;
+            font-weight: 700;
+            color: #92400e;
+            margin-bottom: 20px;
+        }
+
+        .insight-icon {
+            font-size: 28px;
+        }
+
+        .radar-container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .issue-card {
+            background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+            border-left: 4px solid #ef4444;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .issue-card.warning {
+            background: linear-gradient(135deg, #fef9e8 0%, #fef3c7 100%);
+            border-left-color: #f59e0b;
+        }
+
+        .issue-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .issue-impact {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        .issue-example {
+            font-size: 13px;
+            color: #475569;
+            padding: 10px 15px;
+            background: white;
+            border-radius: 8px;
+            line-height: 1.5;
+        }
+
+        .naming-strategy-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .strategy-card {
+            background: #fef3c7;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #fde68a;
+            transition: all 0.2s ease;
+        }
+
+        .strategy-card:hover {
+            border-color: #f59e0b;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.2);
+        }
+
+        .strategy-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #92400e;
+            margin-bottom: 10px;
+        }
+
+        .strategy-desc {
+            font-size: 13px;
+            color: #78350f;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .strategy-examples {
+            font-size: 12px;
+            color: #78350f;
+            padding: 8px 12px;
+            background: white;
+            border-radius: 6px;
+        }
+
+        .case-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .case-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #fef3c7;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        .case-card:hover {
+            border-color: #f59e0b;
+            transform: translateY(-3px);
+        }
+
+        .case-brand {
+            font-size: 20px;
+            font-weight: 700;
+            color: #92400e;
+            margin-bottom: 8px;
+        }
+
+        .case-industry {
+            font-size: 12px;
+            color: #78350f;
+            margin-bottom: 10px;
+        }
+
+        .case-reason {
+            font-size: 13px;
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        .cta-section {
+            background: linear-gradient(135deg, #92400e 0%, #d97706 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .cta-title {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .cta-desc {
+            font-size: 16px;
+            margin-bottom: 25px;
+            opacity: 0.9;
+            line-height: 1.7;
+        }
+
+        .btn-cta {
+            padding: 14px 35px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Noto Sans TC', sans-serif;
+            background: white;
+            color: #92400e;
+            margin: 0 8px;
+        }
+
+        .btn-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 255, 255, 0.3);
+        }
+
+        .resource-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .resource-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .resource-card:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .resource-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .resource-title {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .resource-desc {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .naming-strategy-grid {
+                grid-template-columns: 1fr;
+            }
+            .case-grid {
+                grid-template-columns: 1fr;
+            }
+            .resource-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>📛 品牌命名健康度診斷</h1>
+            <p class="subtitle">
+                基於定位理論的品牌命名評估工具 | 診斷易讀、易記、易傳播三大原則<br>
+                獲得專業命名建議與靈感庫 | 打造具有商業價值的品牌名稱
+            </p>
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-value">5</div>
+                    <div class="stat-label">診斷維度</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">12</div>
+                    <div class="stat-label">專業問題</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">2分鐘</div>
+                    <div class="stat-label">完成測試</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+
+        <!-- Question Pages -->
+        <div id="question-pages">
+            <!-- Part 1: 命名基礎評估 -->
+            <div class="card question-page" data-part="1">
+                <div class="section-header">
+                    <div class="section-icon">📝</div>
+                    <div class="section-title">
+                        <h2>維度一:命名基礎評估</h2>
+                        <p>評估品牌名稱的基本適用性與易讀性</p>
+                    </div>
+                </div>
+
+                <div class="question" data-question="1">
+                    <div class="question-text">1. 您的品牌名稱有幾個字?</div>
+                    <div class="question-hint">💡 根據定位理論,2-3 個字的品牌名稱最容易記憶與傳播。例如:淘寶、美團、滴滴。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 2-3 個字(最佳長度)</div>
+                        <div class="option" data-value="8">B. 4 個字(可接受)</div>
+                        <div class="option" data-value="3">C. 5-6 個字(過長)</div>
+                        <div class="option" data-value="0">D. 7 個字以上或還沒命名</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="2">
+                    <div class="question-text">2. 您的品牌名稱是否容易發音?</div>
+                    <div class="question-hint">💡 易讀性是口碑傳播的基礎。如果客戶不會念,就不會主動推薦給朋友。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 非常容易,一聽就會念</div>
+                        <div class="option" data-value="7">B. 比較容易,偶爾有人念錯</div>
+                        <div class="option" data-value="3">C. 有點難,經常需要解釋</div>
+                        <div class="option" data-value="0">D. 很難念,或有生僻字</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="3">
+                    <div class="question-text">3. 您的品牌名稱是否使用了生僻字或多音字?</div>
+                    <div class="question-hint">💡 生僻字和多音字會增加認知成本,影響品牌傳播效率。建議使用常用字。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 沒有,都是常用字</div>
+                        <div class="option" data-value="7">B. 有一個多音字,但不影響理解</div>
+                        <div class="option" data-value="3">C. 有生僻字或多個多音字</div>
+                        <div class="option" data-value="0">D. 有生僻字且難以理解</div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="prevPart()" style="visibility: hidden;">上一步</button>
+                    <button class="btn btn-primary" onclick="nextPart()">下一步</button>
+                </div>
+            </div>
+
+            <!-- Part 2: 記憶度評估 -->
+            <div class="card question-page" data-part="2" style="display: none;">
+                <div class="section-header">
+                    <div class="section-icon">🧠</div>
+                    <div class="section-title">
+                        <h2>維度二:記憶度評估</h2>
+                        <p>評估品牌名稱的記憶點與獨特性</p>
+                    </div>
+                </div>
+
+                <div class="question" data-question="4">
+                    <div class="question-text">4. 客戶第一次聽到您的品牌名稱後,能否立即記住?</div>
+                    <div class="question-hint">💡 易記性是品牌資產積累的關鍵。優秀的品牌名稱應該「一聽就記住」。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 大部分人一次就記住</div>
+                        <div class="option" data-value="7">B. 需要重複 1-2 次才記住</div>
+                        <div class="option" data-value="3">C. 需要重複多次才記住</div>
+                        <div class="option" data-value="0">D. 很難記住,經常忘記</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="5">
+                    <div class="question-text">5. 您的品牌名稱是否有獨特的記憶點(諧音/雙關/視覺化)?</div>
+                    <div class="question-hint">💡 記憶點能幫助客戶快速記住品牌。例如:「餓了麼」(諧音)、「小紅書」(視覺化)。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 有明顯的記憶點,印象深刻</div>
+                        <div class="option" data-value="7">B. 有一些聯想,但不夠強烈</div>
+                        <div class="option" data-value="3">C. 比較平淡,沒有特別記憶點</div>
+                        <div class="option" data-value="0">D. 完全沒有記憶點</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="6">
+                    <div class="question-text">6. 您的品牌名稱與同行業競爭對手相比,是否有明顯區隔?</div>
+                    <div class="question-hint">💡 差異化命名能避免與競爭對手混淆,建立獨特的品牌心智。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 非常獨特,完全不同</div>
+                        <div class="option" data-value="7">B. 有一定區隔,但不夠明顯</div>
+                        <div class="option" data-value="3">C. 比較相似,容易混淆</div>
+                        <div class="option" data-value="0">D. 幾乎一樣,沒有區隔</div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="prevPart()">上一步</button>
+                    <button class="btn btn-primary" onclick="nextPart()">下一步</button>
+                </div>
+            </div>
+
+            <!-- Part 3: 傳播力評估 -->
+            <div class="card question-page" data-part="3" style="display: none;">
+                <div class="section-header">
+                    <div class="section-icon">📢</div>
+                    <div class="section-title">
+                        <h2>維度三:傳播力評估</h2>
+                        <p>評估品牌名稱的口碑傳播能力</p>
+                    </div>
+                </div>
+
+                <div class="question" data-question="7">
+                    <div class="question-text">7. 您的品牌名稱是否容易在口語中傳播(口口相傳)?</div>
+                    <div class="question-hint">💡 易傳播性決定品牌的口碑傳播效率。優秀的品牌名稱應該「說得出、傳得開」。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 非常容易,客戶會主動推薦</div>
+                        <div class="option" data-value="7">B. 比較容易,但需要提醒</div>
+                        <div class="option" data-value="3">C. 不太容易,需要書面傳播</div>
+                        <div class="option" data-value="0">D. 很難口頭傳播</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="8">
+                    <div class="question-text">8. 您的品牌名稱是否容易設計成視覺化的 Logo?</div>
+                    <div class="question-hint">💡 視覺化能力影響品牌識別度。例如:「蘋果」、「天貓」都有明確的視覺元素。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 非常容易,有明確的視覺元素</div>
+                        <div class="option" data-value="7">B. 可以設計,但需要創意</div>
+                        <div class="option" data-value="3">C. 比較抽象,難以視覺化</div>
+                        <div class="option" data-value="0">D. 完全無法視覺化</div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="prevPart()">上一步</button>
+                    <button class="btn btn-primary" onclick="nextPart()">下一步</button>
+                </div>
+            </div>
+
+            <!-- Part 4: 定位相關性 -->
+            <div class="card question-page" data-part="4" style="display: none;">
+                <div class="section-header">
+                    <div class="section-icon">🎯</div>
+                    <div class="section-title">
+                        <h2>維度四:定位相關性</h2>
+                        <p>評估品牌名稱與定位的關聯度</p>
+                    </div>
+                </div>
+
+                <div class="question" data-question="9">
+                    <div class="question-text">9. 您的品牌名稱是否暗示了品類或核心利益?</div>
+                    <div class="question-hint">💡 暗示品類或利益能降低認知成本。例如:「瓜子二手車」直接說明品類,「得到」暗示核心利益。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 非常明確,一聽就知道做什麼</div>
+                        <div class="option" data-value="7">B. 有一定暗示,但不夠直接</div>
+                        <div class="option" data-value="3">C. 比較抽象,需要解釋</div>
+                        <div class="option" data-value="0">D. 完全沒有暗示</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="10">
+                    <div class="question-text">10. 您的品牌名稱是否支持品牌定位與戰略?</div>
+                    <div class="question-hint">💡 品牌名稱應該與定位高度協同,相互增強。例如:「喜茶」支持「年輕、時尚」的定位。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 高度支持,強化定位</div>
+                        <div class="option" data-value="7">B. 基本支持,不衝突</div>
+                        <div class="option" data-value="3">C. 關聯不大,獨立存在</div>
+                        <div class="option" data-value="0">D. 與定位衝突</div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="prevPart()">上一步</button>
+                    <button class="btn btn-primary" onclick="nextPart()">下一步</button>
+                </div>
+            </div>
+
+            <!-- Part 5: 延展性評估 -->
+            <div class="card question-page" data-part="5" style="display: none;">
+                <div class="section-header">
+                    <div class="section-icon">🚀</div>
+                    <div class="section-title">
+                        <h2>維度五:延展性評估</h2>
+                        <p>評估品牌名稱的未來延展能力</p>
+                    </div>
+                </div>
+
+                <div class="question" data-question="11">
+                    <div class="question-text">11. 您的品牌名稱是否支持未來的產品線延伸?</div>
+                    <div class="question-hint">💡 延展性決定品牌的長期價值。例如:「小米」從手機延伸到智能家居,「蘋果」從電腦延伸到手機、手錶。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 非常靈活,可延伸到多個品類</div>
+                        <div class="option" data-value="7">B. 有一定延展性,但有限制</div>
+                        <div class="option" data-value="3">C. 延展性較差,局限於單一品類</div>
+                        <div class="option" data-value="0">D. 完全無法延展</div>
+                    </div>
+                </div>
+
+                <div class="question" data-question="12">
+                    <div class="question-text">12. 您的品牌名稱是否有負面聯想或文化禁忌?</div>
+                    <div class="question-hint">💡 負面聯想會影響品牌形象。需要檢查諧音、文化禁忌、不良聯想等。</div>
+                    <div class="options">
+                        <div class="option" data-value="10">A. 完全沒有,正面積極</div>
+                        <div class="option" data-value="7">B. 偶爾有誤解,但不嚴重</div>
+                        <div class="option" data-value="3">C. 有一些負面聯想</div>
+                        <div class="option" data-value="0">D. 有明顯負面聯想或禁忌</div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="prevPart()">上一步</button>
+                    <button class="btn btn-primary" onclick="showResult()">查看診斷結果</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Page -->
+        <div id="result-page" class="result-page">
+            <div class="score-banner">
+                <div class="score-value" id="total-score">0</div>
+                <div class="score-label">命名健康度評分</div>
+                <div class="score-level" id="score-level">--</div>
+            </div>
+
+            <div class="card">
+                <div class="insight-section">
+                    <div class="insight-title">
+                        <div class="insight-icon">📊</div>
+                        品牌命名五維度雷達圖
+                    </div>
+                    <div class="radar-container">
+                        <canvas id="radarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="insight-section">
+                    <div class="insight-title">
+                        <div class="insight-icon">🔍</div>
+                        診斷摘要
+                    </div>
+                    <p id="diagnosis-summary" style="font-size: 16px; color: #475569; line-height: 1.8;"></p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="insight-section">
+                    <div class="insight-title">
+                        <div class="insight-icon">🚨</div>
+                        關鍵問題診斷
+                    </div>
+                    <div id="key-issues"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="insight-section">
+                    <div class="insight-title">
+                        <div class="insight-icon">💡</div>
+                        品牌命名策略靈感庫
+                    </div>
+                    <p style="font-size: 14px; color: #64748b; margin-bottom: 15px; line-height: 1.6;">
+                        根據定位理論,我們為您推薦以下五種命名策略,每種策略都有成功案例可供參考:
+                    </p>
+                    <div class="naming-strategy-grid">
+                        <div class="strategy-card">
+                            <div class="strategy-title">📦 品類命名法</div>
+                            <div class="strategy-desc">直接使用或暗示品類名稱,降低認知成本,快速建立品類聯想。</div>
+                            <div class="strategy-examples"><strong>案例:</strong> 瓜子二手車、餓了麼、滴滴出行</div>
+                        </div>
+                        <div class="strategy-card">
+                            <div class="strategy-title">🎁 利益命名法</div>
+                            <div class="strategy-desc">突出核心利益或價值主張,讓客戶一聽就知道能獲得什麼。</div>
+                            <div class="strategy-examples"><strong>案例:</strong> 得到、喜茶、每日優鮮</div>
+                        </div>
+                        <div class="strategy-card">
+                            <div class="strategy-title">👁️ 視覺化命名法</div>
+                            <div class="strategy-desc">使用具象化、易於視覺化的詞彙,增強品牌識別度。</div>
+                            <div class="strategy-examples"><strong>案例:</strong> 小紅書、蘋果、天貓</div>
+                        </div>
+                        <div class="strategy-card">
+                            <div class="strategy-title">🏠 創始人/地域命名法</div>
+                            <div class="strategy-desc">使用創始人姓名或地域特色,建立信任背書與文化認同。</div>
+                            <div class="strategy-examples"><strong>案例:</strong> 李寧、老乾媽、青島啤酒</div>
+                        </div>
+                        <div class="strategy-card">
+                            <div class="strategy-title">✨ 造詞命名法</div>
+                            <div class="strategy-desc">創造新詞,建立獨特心智,避免與競爭對手混淆。</div>
+                            <div class="strategy-examples"><strong>案例:</strong> 淘寶、拼多多、美團</div>
+                        </div>
+                        <div class="strategy-card">
+                            <div class="strategy-title">🎭 情感命名法</div>
+                            <div class="strategy-desc">使用情感化詞彙,建立情感連結,提升品牌溫度。</div>
+                            <div class="strategy-examples"><strong>案例:</strong> 三隻松鼠、江小白、鍾薛高</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="insight-section">
+                    <div class="insight-title">
+                        <div class="insight-icon">🏆</div>
+                        行業優秀命名案例庫
+                    </div>
+                    <p style="font-size: 14px; color: #64748b; margin-bottom: 15px; line-height: 1.6;">
+                        學習行業標竿的命名策略,了解為什麼這些品牌名稱能成功:
+                    </p>
+                    <div class="case-grid">
+                        <div class="case-card">
+                            <div class="case-brand">字節跳動</div>
+                            <div class="case-industry">科技互聯網</div>
+                            <div class="case-reason">「字節」暗示數據,「跳動」暗示活力,完美契合科技公司定位</div>
+                        </div>
+                        <div class="case-card">
+                            <div class="case-brand">元氣森林</div>
+                            <div class="case-industry">消費品牌</div>
+                            <div class="case-reason">「元氣」傳達健康活力,「森林」暗示天然,支持健康飲料定位</div>
+                        </div>
+                        <div class="case-card">
+                            <div class="case-brand">猿輔導</div>
+                            <div class="case-industry">教育培訓</div>
+                            <div class="case-reason">「猿」諧音「緣」,易記易傳播,「輔導」直接說明品類</div>
+                        </div>
+                        <div class="case-card">
+                            <div class="case-brand">海底撈</div>
+                            <div class="case-industry">餐飲服務</div>
+                            <div class="case-reason">源自四川麻將術語,獨特記憶點,暗示「撈到好東西」</div>
+                        </div>
+                        <div class="case-card">
+                            <div class="case-brand">鏈家</div>
+                            <div class="case-industry">房產服務</div>
+                            <div class="case-reason">「鏈」暗示連結,「家」暗示房產,簡潔有力</div>
+                        </div>
+                        <div class="case-card">
+                            <div class="case-brand">三頓半</div>
+                            <div class="case-industry">咖啡品牌</div>
+                            <div class="case-reason">獨特造詞,強烈記憶點,暗示「隨時隨地喝咖啡」</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="cta-section">
+                    <h3 class="cta-title" id="cta-title">下一步:系統提升品牌命名能力</h3>
+                    <p class="cta-desc" id="cta-desc">
+                        根據您的診斷結果,我們為您推薦專業的品牌命名解決方案
+                    </p>
+                    <button class="btn-cta" id="cta-primary-btn">
+                        <span id="cta-primary-text">預約品牌命名諮詢</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="insight-section">
+                    <div class="insight-title">
+                        <div class="insight-icon">🎁</div>
+                        免費資源推薦
+                    </div>
+                    <div class="resource-grid">
+                        <div class="resource-card" onclick="window.open('https://www.bosstown.biz/38', '_blank')">
+                            <div class="resource-icon">📋</div>
+                            <div class="resource-title">品牌戰略自檢清單</div>
+                            <div class="resource-desc">50 個關鍵問題全面診斷</div>
+                        </div>
+                        <div class="resource-card" onclick="window.open('https://www.bosstown.biz/39', '_blank')">
+                            <div class="resource-icon">📚</div>
+                            <div class="resource-title">品牌定位案例庫</div>
+                            <div class="resource-desc">20+ 成功案例深度解析</div>
+                        </div>
+                        <div class="resource-card" onclick="window.open('https://www.bosstown.biz/40', '_blank')">
+                            <div class="resource-icon">🎓</div>
+                            <div class="resource-title">品牌戰略公開課</div>
+                            <div class="resource-desc">60 分鐘精華課程免費看</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="button-group" style="justify-content: center; border-top: none; margin-top: 30px;">
+                <button class="btn btn-primary" onclick="resetTest()">重新測試</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPart = 1;
+        const totalParts = 5;
+        const answers = {};
+
+        // Option selection
+        document.querySelectorAll('.option').forEach(option => {
+            option.addEventListener('click', function() {
+                const question = this.closest('.question');
+                const questionNum = question.dataset.question;
+                
+                // Remove selected class from siblings
+                question.querySelectorAll('.option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                
+                // Add selected class
+                this.classList.add('selected');
+                
+                // Store answer
+                answers[questionNum] = parseInt(this.dataset.value);
+            });
+        });
+
+        function nextPart() {
+            // Check if all questions in current part are answered
+            const currentPage = document.querySelector(`.question-page[data-part="${currentPart}"]`);
+            const questions = currentPage.querySelectorAll('.question');
+            let allAnswered = true;
+            
+            questions.forEach(q => {
+                const questionNum = q.dataset.question;
+                if (!answers[questionNum] && answers[questionNum] !== 0) {
+                    allAnswered = false;
+                }
+            });
+            
+            if (!allAnswered) {
+                alert('請回答所有問題後再繼續');
+                return;
+            }
+            
+            // Hide current part
+            currentPage.style.display = 'none';
+            
+            // Show next part
+            currentPart++;
+            const nextPage = document.querySelector(`.question-page[data-part="${currentPart}"]`);
+            nextPage.style.display = 'block';
+            
+            // Update progress
+            updateProgress();
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        function prevPart() {
+            // Hide current part
+            const currentPage = document.querySelector(`.question-page[data-part="${currentPart}"]`);
+            currentPage.style.display = 'none';
+            
+            // Show previous part
+            currentPart--;
+            const prevPage = document.querySelector(`.question-page[data-part="${currentPart}"]`);
+            prevPage.style.display = 'block';
+            
+            // Update progress
+            updateProgress();
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        function updateProgress() {
+            const progress = (currentPart / totalParts) * 100;
+            document.getElementById('progress-fill').style.width = progress + '%';
+        }
+
+        function showResult() {
+            // Check if all questions are answered
+            const lastPage = document.querySelector(`.question-page[data-part="${currentPart}"]`);
+            const questions = lastPage.querySelectorAll('.question');
+            let allAnswered = true;
+            
+            questions.forEach(q => {
+                const questionNum = q.dataset.question;
+                if (!answers[questionNum] && answers[questionNum] !== 0) {
+                    allAnswered = false;
+                }
+            });
+            
+            if (!allAnswered) {
+                alert('請回答所有問題後再查看結果');
+                return;
+            }
+            
+            // Calculate result
+            const result = calculateResult();
+            
+            // Hide question pages
+            document.getElementById('question-pages').style.display = 'none';
+            document.querySelector('.progress-bar').style.display = 'none';
+            
+            // Show result page
+            document.getElementById('result-page').style.display = 'block';
+            
+            // Display results
+            displayResults(result);
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        function calculateResult() {
+            // Calculate dimension scores
+            const dimensions = {
+                basic: (answers['1'] || 0) + (answers['2'] || 0) + (answers['3'] || 0), // 命名基礎
+                memory: (answers['4'] || 0) + (answers['5'] || 0) + (answers['6'] || 0), // 記憶度
+                spread: (answers['7'] || 0) + (answers['8'] || 0), // 傳播力
+                positioning: (answers['9'] || 0) + (answers['10'] || 0), // 定位相關性
+                extension: (answers['11'] || 0) + (answers['12'] || 0) // 延展性
+            };
+            
+            // Calculate total score
+            const totalScore = Object.values(dimensions).reduce((a, b) => a + b, 0);
+            
+            // Determine level
+            let level, levelDesc, levelColor;
+            if (totalScore >= 90) {
+                level = '優秀級';
+                levelDesc = '符合定位理論原則,無需調整';
+                levelColor = '#10b981';
+            } else if (totalScore >= 70) {
+                level = '良好級';
+                levelDesc = '基本符合原則,有優化空間';
+                levelColor = '#3b82f6';
+            } else if (totalScore >= 50) {
+                level = '及格級';
+                levelDesc = '存在明顯問題,建議優化';
+                levelColor = '#f59e0b';
+            } else {
+                level = '待改善級';
+                levelDesc = '嚴重不符合原則,建議重新命名';
+                levelColor = '#ef4444';
+            }
+            
+            return {
+                totalScore,
+                level,
+                levelDesc,
+                levelColor,
+                dimensions
+            };
+        }
+
+        function displayResults(result) {
+            // Display total score
+            document.getElementById('total-score').textContent = result.totalScore;
+            document.getElementById('score-level').textContent = result.level + ' - ' + result.levelDesc;
+            
+            // Display diagnosis summary
+            let summary = '';
+            if (result.totalScore >= 90) {
+                summary = '恭喜!您的品牌名稱完全符合定位理論的「易讀、易記、易傳播」三大原則。這是一個優秀的品牌名稱,具備良好的商業價值。建議持續強化品牌傳播,最大化品牌名稱的價值。';
+            } else if (result.totalScore >= 70) {
+                summary = '您的品牌名稱基本符合定位理論原則,但仍有優化空間。建議針對薄弱環節進行優化,例如:增強記憶點、提升傳播力、強化定位關聯等,進一步提升品牌名稱的商業價值。';
+            } else if (result.totalScore >= 50) {
+                summary = '您的品牌名稱存在明顯問題,不完全符合定位理論原則。這可能影響品牌的認知效率與傳播效果。建議考慮優化或調整品牌名稱,或者尋求專業顧問協助。';
+            } else {
+                summary = '警告:您的品牌名稱嚴重不符合定位理論原則,可能嚴重影響品牌發展。建議重新命名,並基於「易讀、易記、易傳播」原則,結合品牌定位,設計一個更具商業價值的品牌名稱。';
+            }
+            document.getElementById('diagnosis-summary').textContent = summary;
+            
+            // Display radar chart
+            displayRadarChart(result.dimensions);
+            
+            // Display key issues
+            displayKeyIssues(result.dimensions);
+            
+            // Update CTA
+            updateCTA(result);
+        }
+
+        function displayRadarChart(dimensions) {
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['命名基礎(易讀性)', '記憶度(易記性)', '傳播力(易傳播)', '定位相關性', '延展性'],
+                    datasets: [{
+                        label: '您的分數',
+                        data: [
+                            dimensions.basic,
+                            dimensions.memory,
+                            dimensions.spread,
+                            dimensions.positioning,
+                            dimensions.extension
+                        ],
+                        backgroundColor: 'rgba(245, 158, 11, 0.2)',
+                        borderColor: 'rgba(245, 158, 11, 1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(245, 158, 11, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(245, 158, 11, 1)'
+                    }]
+                },
+                options: {
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 30,
+                            ticks: {
+                                stepSize: 10
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        function displayKeyIssues(dimensions) {
+            const issuesContainer = document.getElementById('key-issues');
+            issuesContainer.innerHTML = '';
+            
+            const issues = [];
+            
+            // Check each dimension
+            if (dimensions.basic < 20) {
+                issues.push({
+                    type: 'critical',
+                    title: '命名基礎問題:易讀性不足',
+                    impact: '名稱過長、發音困難或使用生僻字,導致客戶難以記憶與傳播,嚴重影響品牌認知效率。',
+                    example: '建議:使用 2-3 個常用字,避免生僻字和多音字。參考案例:「美團」、「滴滴」、「喜茶」。'
+                });
+            }
+            
+            if (dimensions.memory < 20) {
+                issues.push({
+                    type: 'warning',
+                    title: '記憶度問題:缺乏記憶點',
+                    impact: '名稱平淡無奇,缺乏獨特的記憶點,客戶難以記住,且容易與競爭對手混淆。',
+                    example: '建議:增加記憶點,例如諧音(餓了麼)、視覺化(小紅書)、雙關(天貓)等。'
+                });
+            }
+            
+            if (dimensions.spread < 15) {
+                issues.push({
+                    type: 'warning',
+                    title: '傳播力問題:不易口碑傳播',
+                    impact: '名稱不易在口語中傳播,或難以視覺化,影響品牌的口碑傳播效率與識別度。',
+                    example: '建議:確保名稱「說得出、傳得開」,並具備視覺化元素,便於設計 Logo。'
+                });
+            }
+            
+            if (dimensions.positioning < 15) {
+                issues.push({
+                    type: 'critical',
+                    title: '定位相關性問題:與定位脫節',
+                    impact: '名稱無法暗示品類或核心利益,與品牌定位關聯不大,增加客戶的認知成本。',
+                    example: '建議:讓名稱暗示品類(瓜子二手車)或利益(得到),強化定位關聯。'
+                });
+            }
+            
+            if (dimensions.extension < 15) {
+                issues.push({
+                    type: 'warning',
+                    title: '延展性問題:限制品牌發展',
+                    impact: '名稱延展性差,局限於單一品類,或存在負面聯想,限制品牌未來發展空間。',
+                    example: '建議:選擇更靈活的名稱,支持未來的產品線延伸。參考案例:「小米」、「蘋果」。'
+                });
+            }
+            
+            // Display issues
+            issues.forEach(issue => {
+                const issueCard = document.createElement('div');
+                issueCard.className = issue.type === 'critical' ? 'issue-card' : 'issue-card warning';
+                issueCard.innerHTML = `
+                    <div class="issue-title">${issue.type === 'critical' ? '🚨' : '⚠️'} ${issue.title}</div>
+                    <div class="issue-impact"><strong>商業影響:</strong> ${issue.impact}</div>
+                    <div class="issue-example">${issue.example}</div>
+                `;
+                issuesContainer.appendChild(issueCard);
+            });
+            
+            if (issues.length === 0) {
+                issuesContainer.innerHTML = '<p style="color: #10b981; font-size: 16px;">✅ 恭喜!您的品牌名稱各維度表現優秀,完全符合定位理論原則。</p>';
+            }
+        }
+
+        function updateCTA(result) {
+            let ctaLink;
+            if (result.totalScore < 50) {
+                document.getElementById('cta-title').textContent = '⚠️ 警告:您的品牌命名嚴重不符合定位理論原則';
+                document.getElementById('cta-desc').textContent = '建議參加《心定位:從0到1的定局之戰》線下實作課程,系統學習品牌命名方法論。';
+                document.getElementById('cta-primary-text').textContent = '報名心定位實作課程';
+                ctaLink = 'https://www.bosstown.biz/p-4p-01';
+            } else if (result.totalScore < 70) {
+                document.getElementById('cta-title').textContent = '您的品牌命名存在明顯問題,建議優化';
+                document.getElementById('cta-desc').textContent = '建議學習《心定位的品牌素養》線上課程,掌握品牌命名的底層邏輯。';
+                document.getElementById('cta-primary-text').textContent = '報名品牌素養課程';
+                ctaLink = 'https://www.bosstown.biz/11';
+            } else if (result.totalScore < 90) {
+                document.getElementById('cta-title').textContent = '您的品牌命名基本合格,但仍有優化空間';
+                document.getElementById('cta-desc').textContent = '建議學習《定位故事》課程,學習如何用故事強化品牌名稱記憶點。';
+                document.getElementById('cta-primary-text').textContent = '報名定位故事課程';
+                ctaLink = 'https://www.bosstown.biz/16';
+            } else {
+                document.getElementById('cta-title').textContent = '恭喜!您的品牌命名符合定位理論原則';
+                document.getElementById('cta-desc').textContent = '建議學習《六定天下-品牌建築學》,持續強化品牌傳播能力。';
+                document.getElementById('cta-primary-text').textContent = '報名品牌建築學課程';
+                ctaLink = 'https://www.bosstown.biz/17';
+            }
+            
+            // Set button click event
+            const primaryBtn = document.getElementById('cta-primary-btn');
+            primaryBtn.onclick = () => window.open(ctaLink, '_blank');
+        }
+
+        function resetTest() {
+            // Reset answers
+            Object.keys(answers).forEach(key => delete answers[key]);
+            
+            // Reset UI
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // Reset to first part
+            currentPart = 1;
+            document.querySelectorAll('.question-page').forEach((page, index) => {
+                page.style.display = index === 0 ? 'block' : 'none';
+            });
+            
+            // Hide result page
+            document.getElementById('result-page').style.display = 'none';
+            document.getElementById('question-pages').style.display = 'block';
+            document.querySelector('.progress-bar').style.display = 'block';
+            
+            // Reset progress
+            updateProgress();
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        // Initialize
+        updateProgress();
+    </script>
+</body>
+</html>
